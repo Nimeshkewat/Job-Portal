@@ -6,3 +6,93 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum UserRole {
+  STUDENT   @map("student")
+  RECRUITER @map("recruiter")
+  ADMIN     @map("admin")
+}
+
+model User {
+  id                          String        @id @default(cuid())
+  fullname                    String
+  email                       String        @unique
+  password                    String
+  phoneNumber                 String
+  role                        UserRole      @default(STUDENT)
+  resetPasswordToken          String?
+  resetPasswordTokenExpiresAt DateTime?
+  refreshToken                String?
+  refreshTokenExpiresAt       DateTime?
+  profile                     Profile?
+  company                     Company?
+  applications                Application[]
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime      @updatedAt
+}
+
+model Profile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  bio                String?
+  skills             String[] @default([])
+  resumeUrl          String?
+  resumeOriginalName String?
+  imageUrl           String?
+  imagePublicId      String?
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Job {
+  id           String        @id @default(uuid())
+  title        String
+  description  String
+  requirements String[]      @default([])
+  salary       Int
+  location     String
+  jobType      String
+  position     String
+  companyId    String
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  applications Application[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([companyId])
+}
+
+model Company {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  name            String
+  website         String?
+  location        String
+  logoUrl         String?
+  logoUrlPublicId String?
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs            Job[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+enum ApplicationStatus {
+  PENDING  @map("pending")
+  ACCEPTED @map("accepted")
+  REJECTED @map("rejected")
+}
+
+model Application {
+  id          String            @id @default(uuid())
+  jobId       String
+  applicantId String
+  status      ApplicationStatus @default(PENDING)
+  job         Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applicant   User              @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([jobId, applicantId])
+  @@index([applicantId])
+}
