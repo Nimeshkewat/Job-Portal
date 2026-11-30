@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error-handler.js";
 import { ApiError } from "./utils/api-error.js";
+import authRouter from "./modules/auth/authRoutes.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 //* Routes
+app.use("/api/v1", authRouter);
 
 app.use((req: Request, _res, next) => {
   next(new ApiError(404, `Route not found: ${req.originalUrl}`));

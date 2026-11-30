@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env*
 .env
+generated
 src/generated/prisma/
 coverage/
 *.log
