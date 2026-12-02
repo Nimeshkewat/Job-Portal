@@ -10,6 +10,9 @@ import {
   setAuthCookies,
   verifyRefreshToken,
 } from "../../utils/tokens.js";
+import crypto from "node:crypto";
+import { sendResetPasswordEmail } from "../../utils/mails.js";
+import { passwordResetSuccessEmail, resetPasswordEmail } from "./authEmailTemplate.js";
 
 export const register = async (req: Request, res: Response) => {
   const { fullname, email, password, phoneNumber, role } = req.body;
@@ -113,7 +116,7 @@ export const refresh = async (req: Request, res: Response) => {
   try {
     decoded = verifyRefreshToken(refreshToken);
   } catch (error) {
-    throw new ApiError(401, "Invalid Refresh Token.");
+    throw new ApiError(401, `Invalid Refresh Token.${error}`);
   }
 
   if (decoded.type !== "refresh" || typeof decoded.userId !== "string") {
@@ -149,4 +152,77 @@ export const refresh = async (req: Request, res: Response) => {
   });
 
   res.status(200).json({ success: true, message: "Token Refreshed." });
+};
+
+export const forgotPassword = async (req: Request, res: Response) => {
+  const { email } = req.body;
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, email: true },
+  });
+  if (!user) throw new ApiError(404, "User Not Found.");
+
+  const frontendUrl = process.env.FRONTEND_URL;
+  if (!frontendUrl) throw new ApiError(500, "FRONTEND_URL environment variable is missing.");
+
+  const rawResetToken = crypto.randomBytes(32).toString("hex");
+  const resetPasswordToken = crypto.createHash("sha256").update(rawResetToken).digest("hex");
+  const resetPasswordTokenExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { resetPasswordToken, resetPasswordTokenExpiresAt },
+  });
+
+  const resetLink = `${frontendUrl}/reset-password/${rawResetToken}`;
+  await sendResetPasswordEmail(
+    user.email,
+    "Reset your password",
+    resetPasswordEmail(resetLink.toString()),
+  );
+  res.status(200).json({ success: true, message: "Forgot password link sent to your email." });
+};
+
+export const resetPassword = async (req: Request, res: Response) => {
+  const { rawResetToken, newPassword } = req.body;
+
+  const resetPasswordToken = crypto.createHash("sha256").update(rawResetToken).digest("hex");
+  const user = await prisma.user.findFirst({
+    where: {
+      resetPasswordToken,
+      resetPasswordTokenExpiresAt: { gt: new Date() },
+    },
+    select: { id: true, email: true, fullname: true },
+  });
+  if (!user) throw new ApiError(400, "Invalid or expired reset token.");
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  const result = await prisma.user.updateMany({
+    where: {
+      id: user.id,
+      resetPasswordToken,
+      resetPasswordTokenExpiresAt: { gt: new Date() },
+    },
+    data: {
+      password: hashedPassword,
+      resetPasswordToken: null,
+      resetPasswordTokenExpiresAt: null,
+      refreshToken: null,
+      refreshTokenExpiresAt: null,
+    },
+  });
+  if (result.count !== 1) throw new ApiError(400, "Invalid or expired reset token.");
+
+  await sendResetPasswordEmail(
+    user.email,
+    "Your password was changed",
+    passwordResetSuccessEmail(user.fullname),
+  );
+
+  res
+    .clearCookie("accessToken", accessCookieOption())
+    .clearCookie("refreshToken", refreshCookieOption())
+    .status(200)
+    .json({ success: true, message: "Password reset successfully." });
 };

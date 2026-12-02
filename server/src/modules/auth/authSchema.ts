@@ -27,3 +27,18 @@ export const loginSchema = z.object({
   email,
   password,
 });
+
+export const forgotPasswordSchema = z.object({
+  email,
+});
+
+export const resetPasswordSchema = z
+  .object({
+    rawResetToken: z.string().regex(/^[a-f0-9]{64}$/i, "Invalid reset token."),
+    newPassword: password,
+    confirmPassword: password,
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
