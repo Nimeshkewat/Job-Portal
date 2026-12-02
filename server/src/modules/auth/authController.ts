@@ -2,7 +2,13 @@ import type { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 import bcrypt from "bcryptjs";
 import { ApiError } from "../../utils/api-error.js";
-import { refreshTokenExpiresAt, setAuthCookies } from "../../utils/tokens.js";
+import {
+  accessCookieOption,
+  hashRefreshToken,
+  refreshCookieOption,
+  refreshTokenExpire,
+  setAuthCookies,
+} from "../../utils/tokens.js";
 
 export const register = async (req: Request, res: Response) => {
   const { fullname, email, password, phoneNumber, role } = req.body;
@@ -65,12 +71,11 @@ export const login = async (req: Request, res: Response) => {
   }
 
   const refreshTokenHash = setAuthCookies(res, user.id, user.role);
-
   await prisma.user.update({
     where: { id: user.id },
     data: {
-      refreshToken: "refreshTokenHash",
-      refreshTokenExpiresAt: refreshTokenExpiresAt(),
+      refreshToken: refreshTokenHash,
+      refreshTokenExpiresAt: refreshTokenExpire(),
     },
   });
 
@@ -79,4 +84,22 @@ export const login = async (req: Request, res: Response) => {
     message: "Login Successfully.",
     user: { id: user.id, fullname: user.fullname, email: user.email, role: user.role },
   });
+};
+
+export const logout = async (req: Request, res: Response) => {
+  const refreshToken = req.cookies?.refreshToken;
+
+  if (refreshToken) {
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+    await prisma.user.updateMany({
+      where: { refreshToken: refreshTokenHash },
+      data: { refreshToken: "", refreshTokenExpiresAt: "" },
+    });
+  }
+
+  res
+    .clearCookie("accessToken", accessCookieOption())
+    .clearCookie("refreshToken", refreshCookieOption())
+    .status(200)
+    .json({ success: true, message: "Logout Successfully" });
 };
