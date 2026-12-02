@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 import bcrypt from "bcryptjs";
 import { ApiError } from "../../utils/api-error.js";
+import { refreshTokenExpiresAt, setAuthCookies } from "../../utils/tokens.js";
 
 export const register = async (req: Request, res: Response) => {
   const { fullname, email, password, phoneNumber, role } = req.body;
@@ -37,5 +38,45 @@ export const register = async (req: Request, res: Response) => {
     success: true,
     message: "Registration successful.",
     user,
+  });
+};
+
+export const login = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: {
+      id: true,
+      fullname: true,
+      email: true,
+      password: true,
+      role: true,
+    },
+  });
+
+  if (!user) {
+    throw new ApiError(400, "Invalid Credentials.");
+  }
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) {
+    throw new ApiError(400, "Invalid Credentials.");
+  }
+
+  const refreshTokenHash = setAuthCookies(res, user.id, user.role);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      refreshToken: "refreshTokenHash",
+      refreshTokenExpiresAt: refreshTokenExpiresAt(),
+    },
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Login Successfully.",
+    user: { id: user.id, fullname: user.fullname, email: user.email, role: user.role },
   });
 };

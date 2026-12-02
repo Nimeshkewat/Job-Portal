@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { UserRole } from "../../generated/prisma/enums.js";
 
+export const email = z.email("Invalid email address").trim().toLowerCase();
+export const password = z.string().min(8, "Password must be at least 8 characters.");
+
 export const registerSchema = z.object({
   fullname: z
     .string()
@@ -8,10 +11,19 @@ export const registerSchema = z.object({
     .min(1, "Fullname cannot be empty")
     .max(50, "Fullname must be less than 50 characters."),
 
-  email: z.email("Invalid email address").trim().toLowerCase(),
-  password: z.string().min(8, "Password must be at least 8 characters."),
-  phoneNumber: z.string().trim().min(10, "Phone number is required."),
+  email,
+  password,
+  phoneNumber: z
+    .string()
+    .trim()
+    .min(10, "Phone is required.")
+    .regex(/^\+?[1-9]\d{9,14}$/, "Invalid phone number"),
   role: z.enum([UserRole.student, UserRole.recruiter], {
     error: "Role must be either student or recruiter",
   }),
+});
+
+export const loginSchema = z.object({
+  email,
+  password,
 });

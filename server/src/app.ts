@@ -19,7 +19,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 //* Routes
-app.use("/api/v1", authRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.use((req: Request, _res, next) => {
   next(new ApiError(404, `Route not found: ${req.originalUrl}`));
