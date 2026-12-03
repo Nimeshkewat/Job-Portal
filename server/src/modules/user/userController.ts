@@ -1,15 +1,101 @@
 import { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../utils/api-error.js";
+import { v2 as cloudinary } from "cloudinary";
+import uploadImage from "../../utils/uploadImage.js";
 
 export const fetchProfile = async (req: Request, res: Response) => {
   const { userId } = req.user;
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { profile: true },
   });
 
   if (!user) throw new ApiError(404, "User Not Found.");
   res.status(200).json({ success: true, user: user });
+};
+
+export const updateProfile = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+  const { fullname, phoneNumber, bio, skills } = req.body;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      fullname: true,
+      phoneNumber: true,
+      bio: true,
+      skills: true,
+      imagePublicId: true,
+    },
+  });
+
+  if (!user) throw new ApiError(404, "User Not Found.");
+
+  let imageUrl: string | undefined;
+  let imagePublicId: string | undefined;
+
+  if (req.file?.buffer) {
+    if (user.imagePublicId) {
+      await cloudinary.uploader.destroy(user.imagePublicId);
+    }
+
+    const result = await uploadImage(req.file.buffer, {
+      folder: "Job-Portal-Avatars",
+      type: "avatar",
+    });
+
+    imageUrl = result.secure_url;
+    imagePublicId = result.public_id;
+  }
+
+  let parsedSkills: string[] | undefined;
+  if (typeof skills === "string") {
+    try {
+      const parsed = JSON.parse(skills);
+      parsedSkills = Array.isArray(parsed)
+        ? parsed
+        : skills
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+    } catch {
+      parsedSkills = skills
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  } else if (Array.isArray(skills)) {
+    parsedSkills = skills;
+  }
+
+  const updatedUser = await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      ...(imageUrl && { imageUrl, imagePublicId }),
+      fullname: fullname ?? user.fullname,
+      phoneNumber: phoneNumber ?? user.phoneNumber,
+      bio: bio ?? user.bio,
+      skills: parsedSkills ?? user.skills,
+    },
+    select: {
+      id: true,
+      fullname: true,
+      email: true,
+      phoneNumber: true,
+      role: true,
+      bio: true,
+      skills: true,
+      imageUrl: true,
+      resumeUrl: true,
+      resumeOriginalName: true,
+    },
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Profile Updated Successfully.",
+    user: updatedUser,
+  });
 };
