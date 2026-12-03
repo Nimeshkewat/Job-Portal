@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { password } from "../auth/authSchema.js";
 
 const skills = z.preprocess(
   (value: unknown) => {
@@ -33,3 +34,18 @@ export const updateProfileSchema = z
     skills: skills.optional(),
   })
   .strict();
+
+export const updatePasswordSchema = z
+  .object({
+    oldPassword: password,
+    newPassword: password,
+    confirmPassword: password,
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  })
+  .refine((data) => data.oldPassword !== data.newPassword, {
+    path: ["newPassword"],
+    message: "New password must be different from old password.",
+  });

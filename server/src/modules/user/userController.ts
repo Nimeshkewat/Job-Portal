@@ -3,6 +3,7 @@ import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../utils/api-error.js";
 import { v2 as cloudinary } from "cloudinary";
 import uploadImage from "../../utils/uploadImage.js";
+import bcrypt from "bcryptjs";
 
 export const fetchProfile = async (req: Request, res: Response) => {
   const { userId } = req.user;
@@ -98,4 +99,26 @@ export const updateProfile = async (req: Request, res: Response) => {
     message: "Profile Updated Successfully.",
     user: updatedUser,
   });
+};
+
+export const updatePassword = async (req: Request, res: Response) => {
+  const { oldPassword, newPassword } = req.body;
+  const { userId } = req.user;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, password: true },
+  });
+  if (!user) throw new ApiError(404, "User Not Found.");
+
+  const isMatch = await bcrypt.compare(oldPassword, user.password);
+  if (!isMatch) throw new ApiError(400, "Old password is incorrect.");
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { password: hashedPassword },
+  });
+
+  res.status(200).json({ success: true, message: "Passwor updated successfully." });
 };
