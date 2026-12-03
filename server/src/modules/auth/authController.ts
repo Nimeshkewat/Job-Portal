@@ -115,8 +115,8 @@ export const refresh = async (req: Request, res: Response) => {
   let decoded;
   try {
     decoded = verifyRefreshToken(refreshToken);
-  } catch (error) {
-    throw new ApiError(401, `Invalid Refresh Token.${error}`);
+  } catch {
+    throw new ApiError(401, `Invalid Refresh Token`);
   }
 
   if (decoded.type !== "refresh" || typeof decoded.userId !== "string") {

@@ -24,6 +24,7 @@ model User {
   resetPasswordTokenExpiresAt DateTime?
   refreshToken                String?
   refreshTokenExpiresAt       DateTime?
+  isBlocked                   Boolean      @default(false)
   profile                     Profile?
   company                     Company?
   applications                Application[]
