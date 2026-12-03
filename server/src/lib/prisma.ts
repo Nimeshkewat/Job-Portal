@@ -7,4 +7,15 @@ if (!connectionString) {
 }
 
 const adapter = new PrismaNeon({ connectionString });
-export const prisma = new PrismaClient({ adapter });
+export const prisma = new PrismaClient({
+  adapter,
+  omit: {
+    user: {
+      refreshToken: true,
+      refreshTokenExpiresAt: true,
+      resetPasswordToken: true,
+      resetPasswordTokenExpiresAt: true,
+      password: true,
+    },
+  },
+});
