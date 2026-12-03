@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error-handler.js";
 import { ApiError } from "./utils/api-error.js";
 import authRouter from "./modules/auth/authRoutes.js";
+import userRouter from "./modules/user/userRoutes.js";
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get("/api/health", (_req, res) => {
 
 //* Routes
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/users", userRouter);
 
 app.use((req: Request, _res, next) => {
   next(new ApiError(404, `Route not found: ${req.originalUrl}`));
