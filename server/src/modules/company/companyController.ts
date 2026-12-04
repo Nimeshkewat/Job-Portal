@@ -17,3 +17,14 @@ export const registerCompany = async (req: Request, res: Response) => {
 
   res.status(201).json({ success: true, message: "Company Registered Successfully", company });
 };
+
+export const fetchCompany = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+
+  const company = await prisma.company.findUnique({
+    where: { id: userId },
+  });
+  if (!company) throw new ApiError(404, "Company Not Found.");
+
+  res.status(200).json({ success: true, company });
+};
