@@ -18,5 +18,6 @@ export const prisma = new PrismaClient({
       imagePublicId: true,
       password: true,
     },
+    company: { logoUrlPublicId: true },
   },
 });

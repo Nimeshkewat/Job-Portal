@@ -35,7 +35,18 @@ export const updateCompany = async (req: Request, res: Response) => {
   const { name, website, location, description } = req.body;
   const { userId } = req.user;
 
-  const company = await prisma.company.findUnique({ where: { userId } });
+  const company = await prisma.company.findUnique({
+    where: { userId },
+    select: {
+      id: true,
+      logoUrl: true,
+      logoUrlPublicId: true,
+      name: true,
+      location: true,
+      website: true,
+      description: true,
+    },
+  });
   if (!company) throw new ApiError(404, "Company Not Found.");
 
   let logoUrl: string | undefined;
@@ -63,4 +74,30 @@ export const updateCompany = async (req: Request, res: Response) => {
   });
 
   res.status(200).json({ success: true, message: "Company Updated.", company: updatedCompany });
+};
+
+export const deleteCompany = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+
+  await prisma.$transaction(async (tx) => {
+    const company = await tx.company.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+
+    if (!company) throw new ApiError(404, "Company Not Found.");
+
+    await tx.job.deleteMany({
+      where: { companyId: company.id },
+    });
+
+    await tx.company.delete({
+      where: { id: company.id },
+    });
+  });
+
+  res.status(200).json({
+    success: true,
+    message: "Company Deleted.",
+  });
 };
