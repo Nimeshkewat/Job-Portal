@@ -61,6 +61,7 @@ model Company {
   id              String   @id @default(cuid())
   userId          String   @unique
   name            String
+  description     String?
   website         String?
   location        String
   logoUrl         String?

@@ -3,7 +3,7 @@ import { ApiError } from "./api-error.js";
 
 interface UploadOptions {
   folder?: string;
-  type: "avatar" | "" | "";
+  type?: "avatar" | "" | "";
 }
 
 const uploadImage = async (buffer: Buffer, options: UploadOptions): Promise<UploadApiResponse> => {
