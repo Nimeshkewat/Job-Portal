@@ -122,3 +122,27 @@ export const updatePassword = async (req: Request, res: Response) => {
 
   res.status(200).json({ success: true, message: "Passwor updated successfully." });
 };
+
+export const deleteImage = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, imagePublicId: true },
+  });
+
+  if (!user) throw new ApiError(404, "User Not Found.");
+  if (!user.imagePublicId) throw new ApiError(400, "No profile image to remove.");
+
+  const { result } = await cloudinary.uploader.destroy(user.imagePublicId);
+  if (result !== "ok" && result !== "not found") {
+    throw new ApiError(500, "Failed to delete image from cloud storage.");
+  }
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { imageUrl: null, imagePublicId: null },
+  });
+
+  res.status(200).json({ success: true, message: "Image Removed." });
+};

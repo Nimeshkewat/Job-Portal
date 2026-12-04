@@ -15,6 +15,7 @@ export const prisma = new PrismaClient({
       refreshTokenExpiresAt: true,
       resetPasswordToken: true,
       resetPasswordTokenExpiresAt: true,
+      imagePublicId: true,
       password: true,
     },
   },
