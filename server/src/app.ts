@@ -8,6 +8,7 @@ import authRouter from "./modules/auth/authRoutes.js";
 import userRouter from "./modules/user/userRoutes.js";
 import companyRouter from "./modules/company/companyRoutes.js";
 import jobRouter from "./modules/job/jobRoutes.js";
+import applicationRouter from "./modules/application/applicationRoutes.js";
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/company", companyRouter);
 app.use("/api/v1/jobs", jobRouter);
+app.use("/api/v1/application", applicationRouter);
 
 app.use((req: Request, _res, next) => {
   next(new ApiError(404, `Route not found: ${req.originalUrl}`));
