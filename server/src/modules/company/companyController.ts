@@ -24,7 +24,7 @@ export const fetchCompany = async (req: Request, res: Response) => {
   const { userId } = req.user;
 
   const company = await prisma.company.findUnique({
-    where: { id: userId },
+    where: { userId },
   });
   if (!company) throw new ApiError(404, "Company Not Found.");
 

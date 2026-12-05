@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { prisma } from "../../lib/prisma.js";
+import { paginate } from "../../utils/paginate.js";
 
 export const applyJob = async (req: Request, res: Response) => {
   const { userId } = req.user;
@@ -21,4 +22,33 @@ export const applyJob = async (req: Request, res: Response) => {
   });
 
   res.status(201).json({ success: true, message: "Job Applied Successfully.", application });
+};
+
+export const fetchAppliedJobs = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+  const page = req.query.page === undefined ? undefined : Number(req.query.page);
+  const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
+
+  const { data: applications, pagination } = await paginate({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.application.findMany({
+        where: { applicantId: userId },
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: {
+          applicant: {
+            select: { fullname: true, email: true, id: true, imageUrl: true },
+          },
+          job: {
+            select: { title: true, description: true, position: true, salary: true, company: true },
+          },
+        },
+      }),
+    count: () => prisma.application.count({ where: { applicantId: userId } }),
+  });
+
+  res.status(200).json({ success: true, applications, pagination });
 };
