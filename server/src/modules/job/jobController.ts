@@ -94,10 +94,10 @@ export const fetchJobs = async (req: Request, res: Response) => {
   const page = req.query.page === undefined ? undefined : Number(req.query.page);
   const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
 
-  const search = req.query.search === "string" ? req.query.search.trim() : undefined;
-  const jobType = req.query.jobType === "string" ? req.query.jobType.trim() : undefined;
-  const position = req.query.position === "string" ? req.query.position.trim() : undefined;
-  const location = req.query.location === "string" ? req.query.location.trim() : undefined;
+  const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
+  const jobType = typeof req.query.jobType === "string" ? req.query.jobType.trim() : undefined;
+  const position = typeof req.query.position === "string" ? req.query.position.trim() : undefined;
+  const location = typeof req.query.location === "string" ? req.query.location.trim() : undefined;
 
   const salary = req.query.salary ? Number(req.query.salary) : undefined;
   const experience = req.query.experience ? Number(req.query.experience) : undefined;
