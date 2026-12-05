@@ -63,3 +63,27 @@ export const updateJob = async (req: Request, res: Response) => {
 
   res.status(200).json({ success: true, message: "Job Updated.", job });
 };
+
+export const deleteJob = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+  const { jobId } = req.params;
+  if (typeof jobId !== "string") throw new ApiError(400, "Invalid job id.");
+
+  const company = await prisma.company.findUnique({
+    where: { userId: userId },
+    select: { id: true },
+  });
+  if (!company) throw new ApiError(404, "Company Not Found.");
+
+  const job = await prisma.job.findFirst({
+    where: { id: jobId, companyId: company.id },
+    select: { id: true },
+  });
+  if (!job) throw new ApiError(404, "Job Not Found.");
+
+  await prisma.job.delete({
+    where: { id: job.id, companyId: company.id },
+  });
+
+  res.status(200).json({ success: true, message: "Job Deleted." });
+};
