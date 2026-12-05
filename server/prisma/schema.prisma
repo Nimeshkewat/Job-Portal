@@ -45,6 +45,7 @@ model Job {
   description  String
   requirements String[]      @default([])
   salary       Int
+  experience   Int           @default(0)
   location     String
   jobType      String
   position     String
