@@ -103,3 +103,55 @@ export const fetchApplicants = async (req: Request, res: Response) => {
 
   res.status(200).json({ success: true, applications, pagination });
 };
+
+export const fetchCompanyApplications = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+  const page = req.query.page === undefined ? undefined : Number(req.query.page);
+  const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
+
+  const company = await prisma.company.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+  if (!company) throw new ApiError(404, "Company Not Found.");
+
+  const where = { job: { companyId: company.id } };
+  const { data: applications, pagination } = await paginate({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.application.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+        include: {
+          applicant: {
+            select: {
+              id: true,
+              fullname: true,
+              email: true,
+              phoneNumber: true,
+              bio: true,
+              skills: true,
+              resumeUrl: true,
+              resumeOriginalName: true,
+              imageUrl: true,
+            },
+          },
+          job: {
+            select: {
+              id: true,
+              title: true,
+              position: true,
+              location: true,
+              jobType: true,
+            },
+          },
+        },
+      }),
+    count: () => prisma.application.count({ where }),
+  });
+
+  res.status(200).json({ success: true, applications, pagination });
+};
