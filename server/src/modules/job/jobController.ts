@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../utils/api-error.js";
+import { paginate } from "../../utils/paginate.js";
 
 export const postJob = async (req: Request, res: Response) => {
   const { title, description, requirements, salary, experience, location, jobType, position } =
@@ -86,4 +87,23 @@ export const deleteJob = async (req: Request, res: Response) => {
   });
 
   res.status(200).json({ success: true, message: "Job Deleted." });
+};
+
+export const fetchJobs = async (req: Request, res: Response) => {
+  const page = req.query.page === undefined ? undefined : Number(req.query.page);
+  const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
+
+  const { data: jobs, pagination } = await paginate({
+    page,
+    limit,
+    findMany: ({ skip, take }) =>
+      prisma.job.findMany({
+        skip,
+        take,
+        orderBy: { createdAt: "desc" },
+      }),
+    count: () => prisma.job.count(),
+  });
+
+  res.status(200).json({ success: true, jobs, pagination });
 };
