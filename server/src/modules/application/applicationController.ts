@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { prisma } from "../../lib/prisma.js";
 import { paginate } from "../../utils/paginate.js";
+import { ApplicationStatus } from "../../generated/prisma/enums.js";
 
 export const applyJob = async (req: Request, res: Response) => {
   const { userId } = req.user;
@@ -154,4 +155,37 @@ export const fetchCompanyApplications = async (req: Request, res: Response) => {
   });
 
   res.status(200).json({ success: true, applications, pagination });
+};
+
+export const updateApplicationStatus = async (req: Request, res: Response) => {
+  const { status } = req.body;
+  const { applicationId } = req.params;
+  const { userId } = req.user;
+  if (typeof applicationId !== "string") throw new ApiError(400, "Invalid application id.");
+
+  if (status !== ApplicationStatus.ACCEPTED && status !== ApplicationStatus.REJECTED) {
+    throw new ApiError(400, "Invalid application status.");
+  }
+
+  const company = await prisma.company.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+  if (!company) throw new ApiError(404, "Company Not Found.");
+
+  const existingApplication = await prisma.application.findFirst({
+    where: {
+      id: applicationId,
+      job: { companyId: company.id },
+    },
+    select: { id: true },
+  });
+  if (!existingApplication) throw new ApiError(404, "Application Not Found.");
+
+  const application = await prisma.application.update({
+    where: { id: existingApplication.id },
+    data: { status },
+  });
+
+  res.status(200).json({ success: true, message: "Status Updated.", application });
 };
