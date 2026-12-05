@@ -126,6 +126,16 @@ export const fetchJobs = async (req: Request, res: Response) => {
         skip,
         take,
         orderBy: { createdAt: "desc" },
+        include: {
+          company: {
+            select: {
+              id: true,
+              name: true,
+              location: true,
+              logoUrl: true,
+            },
+          },
+        },
       }),
     count: () => prisma.job.count({ where }),
   });
