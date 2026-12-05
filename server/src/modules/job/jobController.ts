@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../utils/api-error.js";
 import { paginate } from "../../utils/paginate.js";
+import { Prisma } from "../../generated/prisma/client.js";
 
 export const postJob = async (req: Request, res: Response) => {
   const { title, description, requirements, salary, experience, location, jobType, position } =
@@ -93,17 +94,51 @@ export const fetchJobs = async (req: Request, res: Response) => {
   const page = req.query.page === undefined ? undefined : Number(req.query.page);
   const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
 
+  const search = req.query.search === "string" ? req.query.search.trim() : undefined;
+  const jobType = req.query.jobType === "string" ? req.query.jobType.trim() : undefined;
+  const position = req.query.position === "string" ? req.query.position.trim() : undefined;
+  const location = req.query.location === "string" ? req.query.location.trim() : undefined;
+
+  const salary = req.query.salary ? Number(req.query.salary) : undefined;
+  const experience = req.query.experience ? Number(req.query.experience) : undefined;
+
+  const where: Prisma.JobWhereInput = {
+    ...(search && {
+      OR: [
+        { title: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+      ],
+    }),
+
+    ...(jobType && { jobType: { contains: jobType, mode: "insensitive" } }),
+    ...(position && { position: { contains: position, mode: "insensitive" } }),
+    ...(location && { location: { contains: location, mode: "insensitive" } }),
+    ...(salary !== undefined && !isNaN(salary) && { salary: { gte: salary } }),
+    ...(experience !== undefined && !isNaN(experience) && { experience: { equals: experience } }),
+  };
+
   const { data: jobs, pagination } = await paginate({
     page,
     limit,
     findMany: ({ skip, take }) =>
       prisma.job.findMany({
+        where,
         skip,
         take,
         orderBy: { createdAt: "desc" },
       }),
-    count: () => prisma.job.count(),
+    count: () => prisma.job.count({ where }),
   });
 
   res.status(200).json({ success: true, jobs, pagination });
+};
+
+export const fetchJob = async (req: Request, res: Response) => {
+  const { jobId } = req.params;
+  if (typeof jobId !== "string") throw new ApiError(400, "Invalid job id.");
+
+  const job = await prisma.job.findUnique({ where: { id: jobId } });
+  if (!job) throw new ApiError(404, "Job Not Found.");
+
+  res.status(200).json({ success: true, job });
 };
