@@ -11,8 +11,16 @@ import {
   verifyRefreshToken,
 } from "../../utils/tokens.js";
 import crypto from "node:crypto";
-import { sendResetPasswordEmail } from "../../utils/mails.js";
-import { passwordResetSuccessEmail, resetPasswordEmail } from "./authEmailTemplate.js";
+import { sendMail } from "../../utils/mails.js";
+import {
+  passwordResetSuccessEmail,
+  resetPasswordEmail,
+  verifyEmailOtpTemplate,
+} from "./authEmailTemplate.js";
+import { redis } from "../../config/redis.js";
+
+const generateOtp = () => crypto.randomInt(100000, 1000000).toString();
+const hashOtp = (otp: string) => crypto.createHash("sha256").update(otp).digest("hex");
 
 export const register = async (req: Request, res: Response) => {
   const { fullname, email, password, phoneNumber, role } = req.body;
@@ -33,6 +41,7 @@ export const register = async (req: Request, res: Response) => {
       password: hashedPassword,
       phoneNumber,
       role,
+      isVerified: false,
     },
     select: {
       id: true,
@@ -44,11 +53,37 @@ export const register = async (req: Request, res: Response) => {
     },
   });
 
+  const otp = generateOtp();
+  const hashedOtp = hashOtp(otp);
+
+  await redis.set(`otp:${user.email}`, hashedOtp, { EX: 300 });
+  await sendMail(user.email, "Verify Your Email", verifyEmailOtpTemplate(otp));
+
   res.status(201).json({
     success: true,
     message: "Registration successful.",
     user,
   });
+};
+
+export const verifyEmail = async (req: Request, res: Response) => {
+  const { email, otp } = req.body;
+  if (!email || !otp) throw new ApiError(400, "OTP or email is missing.");
+
+  const storedHash = await redis.get(`otp:${email}`);
+  if (!storedHash) throw new ApiError(400, "OTP expired or invalid.");
+
+  const incomingHash = hashOtp(otp);
+  if (storedHash !== incomingHash) throw new ApiError(400, "Invalid OTP.");
+
+  const user = await prisma.user.update({
+    where: { email },
+    data: { isVerified: true },
+    select: { id: true, email: true, isVerified: true },
+  });
+
+  await redis.del(`otp:${email}`);
+  res.status(200).json({ success: true, message: "Email Verified Successfully.", user });
 };
 
 export const login = async (req: Request, res: Response) => {
@@ -62,6 +97,8 @@ export const login = async (req: Request, res: Response) => {
       email: true,
       password: true,
       role: true,
+      isVerified: true,
+      isBlocked: true,
     },
   });
 
@@ -73,6 +110,9 @@ export const login = async (req: Request, res: Response) => {
   if (!isMatch) {
     throw new ApiError(400, "Invalid Credentials.");
   }
+
+  if (user.isBlocked) throw new ApiError(403, "Your Account has been blocked.");
+  if (!user.isVerified) throw new ApiError(403, "Plear verify your email before login.");
 
   const refreshTokenHash = setAuthCookies(res, user.id, user.role);
   await prisma.user.update({
@@ -176,11 +216,7 @@ export const forgotPassword = async (req: Request, res: Response) => {
   });
 
   const resetLink = `${frontendUrl}/reset-password/${rawResetToken}`;
-  await sendResetPasswordEmail(
-    user.email,
-    "Reset your password",
-    resetPasswordEmail(resetLink.toString()),
-  );
+  await sendMail(user.email, "Reset your password", resetPasswordEmail(resetLink.toString()));
   res.status(200).json({ success: true, message: "Forgot password link sent to your email." });
 };
 
@@ -214,11 +250,7 @@ export const resetPassword = async (req: Request, res: Response) => {
   });
   if (result.count !== 1) throw new ApiError(400, "Invalid or expired reset token.");
 
-  await sendResetPasswordEmail(
-    user.email,
-    "Your password was changed",
-    passwordResetSuccessEmail(user.fullname),
-  );
+  await sendMail(user.email, "Your password was changed", passwordResetSuccessEmail(user.fullname));
 
   res
     .clearCookie("accessToken", accessCookieOption())

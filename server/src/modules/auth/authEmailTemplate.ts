@@ -43,3 +43,22 @@ export const passwordResetSuccessEmail = (name: string) => {
     </div>
   `;
 };
+
+export const verifyEmailOtpTemplate = (otp: string) => {
+  return `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
+      <h2 style="color: #111;">Verify your email address</h2>
+      <p style="color: #555; font-size: 14px;">
+        Use the following OTP to verify your Job Portal account. This code expires in 5 minutes.
+      </p>
+      <div style="margin: 20px 0; padding: 16px; background: #f3f4f6; border-radius: 8px; text-align: center;">
+        <strong style="font-size: 32px; letter-spacing: 8px; color: #111;">
+          ${escapeHtml(otp)}
+        </strong>
+      </div>
+      <p style="color: #999; font-size: 12px;">
+        If you did not create this account, you can safely ignore this email.
+      </p>
+    </div>
+  `;
+};

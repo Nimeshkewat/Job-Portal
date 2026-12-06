@@ -18,11 +18,14 @@ const isAuthenticated = async (req: Request, _res: Response, next: NextFunction)
     throw new ApiError(401, "Invalid Access Token.");
   }
 
-  const user = await prisma.user.findFirst({
+  const user = await prisma.user.findUnique({
     where: { id: decoded.userId },
+    select: { id: true, isBlocked: true, isVerified: true, role: true },
   });
+
   if (!user) throw new ApiError(401, "User Not Found.");
   if (user.isBlocked) throw new ApiError(403, "Your Account has been blocked.");
+  if (!user.isVerified) throw new ApiError(403, "Plear verify your email before login.");
 
   req.user = {
     userId: user.id,
