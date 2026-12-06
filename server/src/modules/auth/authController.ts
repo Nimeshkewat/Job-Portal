@@ -86,6 +86,34 @@ export const verifyEmail = async (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Email Verified Successfully.", user });
 };
 
+export const resendOtp = async (req: Request, res: Response) => {
+  const { email } = req.body;
+  if (!email) throw new ApiError(400, "Email is required.");
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { email: true, isVerified: true },
+  });
+
+  if (!user) throw new ApiError(404, "User Not Found.");
+  if (user.isVerified) throw new ApiError(400, "Email is already verified.");
+
+  const cooldownBy = `otp_cooldown:${email}`;
+  const isCooldown = await redis.get(cooldownBy);
+  if (isCooldown) {
+    throw new ApiError(400, "Please wait 60 seconds before requesting a new OTP.");
+  }
+
+  const otp = generateOtp();
+  const hashedOtp = hashOtp(otp);
+
+  await redis.set(`otp:${user.email}`, hashedOtp, { EX: 300 });
+  await redis.set(cooldownBy, "1", { EX: 60 });
+  await sendMail(user.email, "Verify Your Email", verifyEmailOtpTemplate(otp));
+
+  res.status(200).json({ success: true, message: "OTP resent successfully." });
+};
+
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
@@ -99,6 +127,7 @@ export const login = async (req: Request, res: Response) => {
       role: true,
       isVerified: true,
       isBlocked: true,
+      isDeactivated: true,
     },
   });
 
@@ -112,7 +141,7 @@ export const login = async (req: Request, res: Response) => {
   }
 
   if (user.isBlocked) throw new ApiError(403, "Your Account has been blocked.");
-  if (!user.isVerified) throw new ApiError(403, "Plear verify your email before login.");
+  if (!user.isVerified) throw new ApiError(403, "Please verify your email before login.");
 
   const refreshTokenHash = setAuthCookies(res, user.id, user.role);
   await prisma.user.update({
@@ -120,12 +149,15 @@ export const login = async (req: Request, res: Response) => {
     data: {
       refreshToken: refreshTokenHash,
       refreshTokenExpiresAt: refreshTokenExpire(),
+      isDeactivated: false,
     },
   });
 
   res.status(200).json({
     success: true,
-    message: "Login Successfully.",
+    message: user.isDeactivated
+      ? "Welcome back! Your account has been reactivated."
+      : "Login Successfully.",
     user: { id: user.id, fullname: user.fullname, email: user.email, role: user.role },
   });
 };
@@ -137,7 +169,7 @@ export const logout = async (req: Request, res: Response) => {
     const refreshTokenHash = hashRefreshToken(refreshToken);
     await prisma.user.updateMany({
       where: { refreshToken: refreshTokenHash },
-      data: { refreshToken: "", refreshTokenExpiresAt: "" },
+      data: { refreshToken: null, refreshTokenExpiresAt: null },
     });
   }
 
