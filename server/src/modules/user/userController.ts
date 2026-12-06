@@ -4,6 +4,7 @@ import { ApiError } from "../../utils/api-error.js";
 import { v2 as cloudinary } from "cloudinary";
 import uploadImage from "../../utils/uploadImage.js";
 import bcrypt from "bcryptjs";
+import { accessCookieOption, refreshCookieOption } from "../../utils/tokens.js";
 
 export const fetchProfile = async (req: Request, res: Response) => {
   const { userId } = req.user;
@@ -145,4 +146,32 @@ export const deleteImage = async (req: Request, res: Response) => {
   });
 
   res.status(200).json({ success: true, message: "Image Removed." });
+};
+
+export const deactivateAccount = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+  const { password } = req.body;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, isDeactivated: true, password: true },
+  });
+  if (!user) throw new ApiError(404, "User Not Found.");
+
+  const isMatch = await bcrypt.compare(password, user.password);
+  if (!isMatch) throw new ApiError(401, "Incorrect Password.");
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { isDeactivated: true, refreshToken: null, refreshTokenExpiresAt: null },
+  });
+
+  res
+    .clearCookie("accessToken", accessCookieOption())
+    .clearCookie("refreshToken", refreshCookieOption())
+    .status(200)
+    .json({
+      success: true,
+      message: "Account deactivated successfully. Log in anytime to reactivate.",
+    });
 };

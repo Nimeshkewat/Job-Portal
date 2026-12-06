@@ -26,6 +26,7 @@ model User {
   refreshTokenExpiresAt       DateTime?
   isBlocked                   Boolean      @default(false)
   isVerified                  Boolean      @default(false)
+  isDeactivated               Boolean      @default(false)
   bio                         String?
   skills                      String[]     @default([])
   resumeUrl                   String?

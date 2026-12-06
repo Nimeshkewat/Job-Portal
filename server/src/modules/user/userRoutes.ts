@@ -2,8 +2,14 @@ import express from "express";
 import isAuthenticated from "../../middleware/isAuthenticated.js";
 import upload from "../../middleware/multer.js";
 import validate from "../../middleware/validate.js";
-import { deleteImage, fetchProfile, updatePassword, updateProfile } from "./userController.js";
-import { updateProfileSchema } from "./userSchema.js";
+import {
+  deactivateAccount,
+  deleteImage,
+  fetchProfile,
+  updatePassword,
+  updateProfile,
+} from "./userController.js";
+import { deactivateSchema, updateProfileSchema } from "./userSchema.js";
 
 const router = express.Router();
 
@@ -17,5 +23,6 @@ router.patch(
 );
 router.patch("/change-password", isAuthenticated, validate(updateProfileSchema), updatePassword);
 router.delete("/", isAuthenticated, deleteImage);
+router.patch("/deactivate", isAuthenticated, validate(deactivateSchema), deactivateAccount);
 
 export default router;

@@ -49,3 +49,7 @@ export const updatePasswordSchema = z
     path: ["newPassword"],
     message: "New password must be different from old password.",
   });
+
+export const deactivateSchema = z.object({
+  password,
+});
