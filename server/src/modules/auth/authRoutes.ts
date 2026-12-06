@@ -14,14 +14,16 @@ import {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
+  resendOtpSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
 } from "./authSchema.js";
 
 const router = express.Router();
 
 router.post("/register", validate(registerSchema), register);
-router.post("/verify-email", verifyEmail);
-router.post("/resend-otp", resendOtp);
+router.post("/verify-email", validate(verifyEmailSchema), verifyEmail);
+router.post("/resend-otp", validate(resendOtpSchema), resendOtp);
 router.post("/login", validate(loginSchema), login);
 router.post("/logout", logout);
 router.post("/refresh", refresh);

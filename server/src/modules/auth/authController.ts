@@ -201,6 +201,9 @@ export const refresh = async (req: Request, res: Response) => {
     select: {
       id: true,
       role: true,
+      isBlocked: true,
+      isDeactivated: true,
+      isVerified: true,
       refreshToken: true,
       refreshTokenExpiresAt: true,
     },
@@ -208,6 +211,9 @@ export const refresh = async (req: Request, res: Response) => {
 
   if (
     !user ||
+    user.isBlocked === true ||
+    user.isDeactivated === true ||
+    user.isVerified === false ||
     user.refreshToken !== refreshTokenHash ||
     (user.refreshTokenExpiresAt && user.refreshTokenExpiresAt < new Date())
   ) {

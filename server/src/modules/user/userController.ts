@@ -11,6 +11,21 @@ export const fetchProfile = async (req: Request, res: Response) => {
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
+    select: {
+      id: true,
+      fullname: true,
+      email: true,
+      phoneNumber: true,
+      role: true,
+      isVerified: true,
+      bio: true,
+      skills: true,
+      resumeUrl: true,
+      resumeOriginalName: true,
+      imageUrl: true,
+      createdAt: true,
+      updatedAt: true,
+    },
   });
 
   if (!user) throw new ApiError(404, "User Not Found.");
@@ -118,10 +133,18 @@ export const updatePassword = async (req: Request, res: Response) => {
   const hashedPassword = await bcrypt.hash(newPassword, 10);
   await prisma.user.update({
     where: { id: user.id },
-    data: { password: hashedPassword },
+    data: {
+      password: hashedPassword,
+      refreshToken: null,
+      refreshTokenExpiresAt: null,
+    },
   });
 
-  res.status(200).json({ success: true, message: "Passwor updated successfully." });
+  res
+    .clearCookie("accessToken", accessCookieOption())
+    .clearCookie("refreshToken", refreshCookieOption())
+    .status(200)
+    .json({ success: true, message: "Password updated successfully." });
 };
 
 export const deleteImage = async (req: Request, res: Response) => {
@@ -151,6 +174,9 @@ export const deleteImage = async (req: Request, res: Response) => {
 export const deactivateAccount = async (req: Request, res: Response) => {
   const { userId } = req.user;
   const { password } = req.body;
+  if (typeof password !== "string" || password.length === 0) {
+    throw new ApiError(400, "Password is required.");
+  }
 
   const user = await prisma.user.findUnique({
     where: { id: userId },

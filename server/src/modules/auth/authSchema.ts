@@ -28,6 +28,15 @@ export const loginSchema = z.object({
   password,
 });
 
+export const verifyEmailSchema = z.object({
+  email,
+  otp: z.string().regex(/^\d{6}$/, "OTP must contain exactly 6 digits."),
+});
+
+export const resendOtpSchema = z.object({
+  email,
+});
+
 export const forgotPasswordSchema = z.object({
   email,
 });

@@ -103,6 +103,17 @@ export const fetchJobs = async (req: Request, res: Response) => {
   const experience = req.query.experience ? Number(req.query.experience) : undefined;
 
   const where: Prisma.JobWhereInput = {
+    company: {
+      is: {
+        user: {
+          is: {
+            isBlocked: false,
+            isDeactivated: false,
+            isVerified: true,
+          },
+        },
+      },
+    },
     ...(search && {
       OR: [
         { title: { contains: search, mode: "insensitive" } },
@@ -147,7 +158,22 @@ export const fetchJob = async (req: Request, res: Response) => {
   const { jobId } = req.params;
   if (typeof jobId !== "string") throw new ApiError(400, "Invalid job id.");
 
-  const job = await prisma.job.findUnique({ where: { id: jobId } });
+  const job = await prisma.job.findFirst({
+    where: {
+      id: jobId,
+      company: {
+        is: {
+          user: {
+            is: {
+              isBlocked: false,
+              isDeactivated: false,
+              isVerified: true,
+            },
+          },
+        },
+      },
+    },
+  });
   if (!job) throw new ApiError(404, "Job Not Found.");
 
   res.status(200).json({ success: true, job });

@@ -27,7 +27,7 @@ const isAuthenticated = async (req: Request, _res: Response, next: NextFunction)
   if (user.isBlocked) throw new ApiError(403, "Your Account has been blocked.");
   if (user.isDeactivated)
     throw new ApiError(403, "Your Account is deactivated. Please log in to reactivate.");
-  if (!user.isVerified) throw new ApiError(403, "Plear verify your email before login.");
+  if (!user.isVerified) throw new ApiError(403, "Please verify your email before login.");
 
   req.user = {
     userId: user.id,

@@ -15,7 +15,23 @@ export const applyJob = async (req: Request, res: Response) => {
   });
   if (existingApplication) throw new ApiError(400, "You have already applied for this job.");
 
-  const job = await prisma.job.findUnique({ where: { id: jobId } });
+  const job = await prisma.job.findFirst({
+    where: {
+      id: jobId,
+      company: {
+        is: {
+          user: {
+            is: {
+              isBlocked: false,
+              isDeactivated: false,
+              isVerified: true,
+            },
+          },
+        },
+      },
+    },
+    select: { id: true },
+  });
   if (!job) throw new ApiError(404, "Job Not Found.");
 
   const application = await prisma.application.create({
@@ -74,12 +90,23 @@ export const fetchApplicants = async (req: Request, res: Response) => {
   });
   if (!job) throw new ApiError(404, "Job Not Found.");
 
+  const where = {
+    jobId: job.id,
+    applicant: {
+      is: {
+        isBlocked: false,
+        isDeactivated: false,
+        isVerified: true,
+      },
+    },
+  };
+
   const { data: applications, pagination } = await paginate({
     page,
     limit,
     findMany: ({ skip, take }) =>
       prisma.application.findMany({
-        where: { jobId: job.id },
+        where,
         skip,
         take,
         orderBy: { createdAt: "desc" },
@@ -99,7 +126,7 @@ export const fetchApplicants = async (req: Request, res: Response) => {
           },
         },
       }),
-    count: () => prisma.application.count({ where: { jobId: job.id } }),
+    count: () => prisma.application.count({ where }),
   });
 
   res.status(200).json({ success: true, applications, pagination });
@@ -116,7 +143,16 @@ export const fetchCompanyApplications = async (req: Request, res: Response) => {
   });
   if (!company) throw new ApiError(404, "Company Not Found.");
 
-  const where = { job: { companyId: company.id } };
+  const where = {
+    job: { companyId: company.id },
+    applicant: {
+      is: {
+        isBlocked: false,
+        isDeactivated: false,
+        isVerified: true,
+      },
+    },
+  };
   const { data: applications, pagination } = await paginate({
     page,
     limit,

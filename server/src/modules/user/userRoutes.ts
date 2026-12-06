@@ -9,7 +9,7 @@ import {
   updatePassword,
   updateProfile,
 } from "./userController.js";
-import { deactivateSchema, updateProfileSchema } from "./userSchema.js";
+import { deactivateSchema, updatePasswordSchema, updateProfileSchema } from "./userSchema.js";
 
 const router = express.Router();
 
@@ -21,7 +21,7 @@ router.patch(
   validate(updateProfileSchema),
   updateProfile,
 );
-router.patch("/change-password", isAuthenticated, validate(updateProfileSchema), updatePassword);
+router.patch("/change-password", isAuthenticated, validate(updatePasswordSchema), updatePassword);
 router.delete("/", isAuthenticated, deleteImage);
 router.patch("/deactivate", isAuthenticated, validate(deactivateSchema), deactivateAccount);
 
