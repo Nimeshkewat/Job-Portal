@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
 import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../utils/api-error.js";
-import { v2 as cloudinary } from "cloudinary";
+import { v2 as cloudinary, UploadApiResponse } from "cloudinary";
 import uploadImage from "../../utils/uploadImage.js";
 import bcrypt from "bcryptjs";
 import { accessCookieOption, refreshCookieOption } from "../../utils/tokens.js";
+import { randomUUID } from "node:crypto";
 
 export const fetchProfile = async (req: Request, res: Response) => {
   const { userId } = req.user;
@@ -105,7 +106,6 @@ export const updateProfile = async (req: Request, res: Response) => {
       bio: true,
       skills: true,
       imageUrl: true,
-      resumeUrl: true,
       resumeOriginalName: true,
     },
   });
@@ -169,6 +169,79 @@ export const deleteImage = async (req: Request, res: Response) => {
   });
 
   res.status(200).json({ success: true, message: "Image Removed." });
+};
+
+export const uploadResume = async (req: Request, res: Response) => {
+  const userId = req.user?.userId;
+
+  const file = req.file;
+  if (!file?.buffer) throw new ApiError(400, "Resume PDF is required.");
+  if (file.mimetype !== "application/pdf") {
+    throw new ApiError(400, "Only PDF files are allowed.");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, resumePublicId: true },
+  });
+  if (!user) throw new ApiError(404, "User Not Found.");
+
+  const uploadResult = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        resource_type: "raw",
+        folder: "Job-Portal-Resumes",
+        public_id: `${userId}-${randomUUID()}.pdf`,
+      },
+      (error, result) => {
+        if (error) return reject(new ApiError(502, error.message || "Cloud upload failed."));
+        if (!result) return reject(new ApiError(500, "Resume upload failed."));
+        resolve(result);
+      },
+    );
+    stream.end(file.buffer);
+  });
+
+  let updatedUser;
+  try {
+    updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resumeUrl: uploadResult.secure_url,
+        resumePublicId: uploadResult.public_id,
+        resumeOriginalName: file.originalname,
+      },
+      select: {
+        id: true,
+        resumeUrl: true,
+        resumeOriginalName: true,
+      },
+    });
+  } catch (dbError) {
+    await cloudinary.uploader
+      .destroy(uploadResult.public_id, { resource_type: "raw" })
+      .catch((err) => console.error("Rollback failed for Cloudinary file:", err));
+    throw dbError;
+  }
+
+  if (user.resumePublicId) {
+    try {
+      const { result } = await cloudinary.uploader.destroy(user.resumePublicId, {
+        resource_type: "raw",
+      });
+      if (result !== "ok" && result !== "not found") {
+        console.warn(`Unexpected Cloudinary destroy result for ${user.resumePublicId}: ${result}`);
+      }
+    } catch (cleanupError) {
+      console.error("Failed to remove previous resume from Cloudinary:", cleanupError);
+    }
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Resume uploaded successfully.",
+    user: updatedUser,
+  });
 };
 
 export const deactivateAccount = async (req: Request, res: Response) => {

@@ -30,6 +30,7 @@ model User {
   bio                         String?
   skills                      String[]     @default([])
   resumeUrl                   String?
+  resumePublicId              String?
   resumeOriginalName          String?
   imageUrl                    String?
   imagePublicId               String?
