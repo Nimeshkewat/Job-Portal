@@ -4,6 +4,7 @@ import validate from "../../middleware/validate.js";
 import {
   deactivateAccount,
   deleteImage,
+  deleteResume,
   fetchProfile,
   updatePassword,
   updateProfile,
@@ -29,6 +30,7 @@ router.patch(
   uploadResumeMiddleware.single("resume"),
   uploadResumeController,
 );
+router.delete("/resume", isAuthenticated, deleteResume);
 router.patch("/change-password", isAuthenticated, validate(updatePasswordSchema), updatePassword);
 router.delete("/", isAuthenticated, deleteImage);
 router.patch("/deactivate", isAuthenticated, validate(deactivateSchema), deactivateAccount);

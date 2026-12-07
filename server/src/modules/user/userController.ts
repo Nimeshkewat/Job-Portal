@@ -244,6 +244,27 @@ export const uploadResume = async (req: Request, res: Response) => {
   });
 };
 
+export const deleteResume = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, resumePublicId: true },
+  });
+
+  if (!user) throw new ApiError(404, "User Not Found.");
+  if (!user.resumePublicId) throw new ApiError(400, "Resume not found.");
+
+  const updatedUser = await prisma.user.update({
+    where: { id: user.id },
+    data: { resumeUrl: null, resumeOriginalName: null, resumePublicId: null },
+    select: { id: true, resumeUrl: true, resumeOriginalName: true },
+  });
+
+  await cloudinary.uploader.destroy(user.resumePublicId, { resource_type: "raw" });
+  res.status(200).json({ success: true, message: "Resume Removed.", user: updatedUser });
+};
+
 export const deactivateAccount = async (req: Request, res: Response) => {
   const { userId } = req.user;
   const { password } = req.body;
