@@ -44,3 +44,30 @@ jobs:
 
       - name: Build Server
         run: npm run build
+
+  client-ci:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: ./client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Use Nodejs 22.x
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: ./client/package-lock.json
+
+      - name: Install Client Dependencies
+        run: npm ci
+
+      - name: Run Client Linter
+        run: npm run lint
+
+      - name: Build Client
+        run: npm run build
