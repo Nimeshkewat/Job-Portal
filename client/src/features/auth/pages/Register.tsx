@@ -6,8 +6,10 @@ import {
   Mail,
   UserRound,
 } from "lucide-react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
 import { MutationError } from "@/features/auth/components/FormFeedback";
@@ -33,8 +35,6 @@ function Register() {
         role: "student",
       },
     });
-  const selectedRole = useWatch({ control, name: "role" });
-
   return (
     <AuthLayout
       description="Create an account and find a role that feels like you."
@@ -86,48 +86,67 @@ function Register() {
           type="password"
           {...register("password")}
         />
-        <fieldset className="grid grid-cols-2 gap-2 border-0 p-0">
-          <legend className="mb-2 text-xs font-semibold text-foreground">
+        <fieldset className="border-0 p-0">
+          <legend
+            className="mb-2 text-xs font-semibold text-foreground"
+            id="account-role-label"
+          >
             I’m here as a…
           </legend>
-          <label
-            className={`relative flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition focus-within:ring-2 focus-within:ring-ring ${selectedRole === "student" ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/40"}`}
-          >
-            <input
-              className="peer sr-only"
-              type="radio"
-              value="student"
-              {...register("role")}
-            />
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-              <UserRound size={18} />
-            </span>
-            <span className="grid gap-1">
-              <b className="text-[10px] text-foreground">Job seeker</b>
-              <small className="text-[9px] text-muted-foreground">
-                Find your next role
-              </small>
-            </span>
-          </label>
-          <label
-            className={`relative flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition focus-within:ring-2 focus-within:ring-ring ${selectedRole === "recruiter" ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/40"}`}
-          >
-            <input
-              className="peer sr-only"
-              type="radio"
-              value="recruiter"
-              {...register("role")}
-            />
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-              <BriefcaseBusiness size={18} />
-            </span>
-            <span className="grid gap-1">
-              <b className="text-[10px] text-foreground">Employer</b>
-              <small className="text-[9px] text-muted-foreground">
-                Find great people
-              </small>
-            </span>
-          </label>
+          <Controller
+            control={control}
+            name="role"
+            render={({ field }) => (
+              <RadioGroup
+                aria-labelledby="account-role-label"
+                className="grid grid-cols-2 gap-2"
+                name={field.name}
+                onBlur={field.onBlur}
+                onValueChange={field.onChange}
+                ref={field.ref}
+                value={field.value}
+              >
+                <label
+                  className={`relative flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition focus-within:ring-2 focus-within:ring-ring ${field.value === "student" ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/40"}`}
+                  htmlFor="account-role-student"
+                >
+                  <RadioGroupItem
+                    className="sr-only"
+                    id="account-role-student"
+                    value="student"
+                  />
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <UserRound size={18} />
+                  </span>
+                  <span className="grid gap-1">
+                    <b className="text-[10px] text-foreground">Job seeker</b>
+                    <small className="text-[9px] text-muted-foreground">
+                      Find your next role
+                    </small>
+                  </span>
+                </label>
+                <label
+                  className={`relative flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition focus-within:ring-2 focus-within:ring-ring ${field.value === "recruiter" ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/40"}`}
+                  htmlFor="account-role-recruiter"
+                >
+                  <RadioGroupItem
+                    className="sr-only"
+                    id="account-role-recruiter"
+                    value="recruiter"
+                  />
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+                    <BriefcaseBusiness size={18} />
+                  </span>
+                  <span className="grid gap-1">
+                    <b className="text-[10px] text-foreground">Employer</b>
+                    <small className="text-[9px] text-muted-foreground">
+                      Find great people
+                    </small>
+                  </span>
+                </label>
+              </RadioGroup>
+            )}
+          />
         </fieldset>
         <MutationError>
           {mutation.isError
@@ -137,14 +156,14 @@ function Register() {
               )
             : null}
         </MutationError>
-        <button
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
+        <Button
+          className="h-12 min-h-12 w-full rounded-xl px-4 py-3 font-semibold shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
           disabled={mutation.isPending}
           type="submit"
         >
           {mutation.isPending ? "Creating your account…" : "Create account"}{" "}
           <ArrowRight size={17} />
-        </button>
+        </Button>
       </form>
       <p className="mt-3 text-center text-[10px] text-muted-foreground">
         By continuing, you agree to our{" "}

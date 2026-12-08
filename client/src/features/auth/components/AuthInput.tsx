@@ -1,4 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { FormError } from "@/features/auth/components/FormFeedback";
 
 interface AuthInputProps extends Omit<
@@ -35,9 +37,12 @@ function AuthInput({
             {prefixContent}
           </span>
         )}
-        <input
+        <Input
           {...inputProps}
-          className={`h-full min-w-0 flex-1 bg-transparent text-sm font-normal text-foreground outline-none placeholder:text-muted-foreground/70 ${inputClassName ?? ""}`}
+          className={cn(
+            "h-full min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-sm font-normal text-foreground shadow-none outline-none placeholder:text-muted-foreground/70 focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent",
+            inputClassName,
+          )}
         />
       </span>
       <FormError>{error}</FormError>

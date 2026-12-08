@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
 import AuthSuccess from "@/features/auth/components/AuthSuccess";
@@ -87,14 +88,14 @@ function ResetPassword() {
                 )
               : null}
           </MutationError>
-          <button
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
+          <Button
+            className="h-12 min-h-12 w-full rounded-xl px-4 py-3 font-semibold shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
             disabled={mutation.isPending}
             type="submit"
           >
             {mutation.isPending ? "Updating password…" : "Update password"}{" "}
             <ArrowRight size={17} />
-          </button>
+          </Button>
         </form>
       )}
       <Link

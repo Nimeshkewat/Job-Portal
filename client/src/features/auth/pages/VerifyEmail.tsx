@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
 import { MutationError } from "@/features/auth/components/FormFeedback";
@@ -103,23 +104,24 @@ function VerifyEmail() {
             <CheckCircle2 size={16} /> A fresh code is on its way.
           </p>
         )}
-        <button
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
+        <Button
+          className="h-12 min-h-12 w-full rounded-xl px-4 py-3 font-semibold shadow-sm transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60"
           disabled={verifyMutation.isPending}
           type="submit"
         >
           {verifyMutation.isPending ? "Verifying…" : "Verify email"}{" "}
           <ArrowRight size={17} />
-        </button>
+        </Button>
       </form>
-      <button
-        className="mx-auto mt-4 block text-xs font-semibold text-primary hover:underline disabled:opacity-60"
+      <Button
+        className="mx-auto mt-4 h-auto px-0 text-xs font-semibold text-primary hover:underline disabled:opacity-60"
+        variant="link"
         disabled={resendMutation.isPending}
         onClick={resendCode}
         type="button"
       >
         {resendMutation.isPending ? "Sending…" : "Didn't get the code? Resend"}
-      </button>
+      </Button>
       <MutationError>
         {resendMutation.isError
           ? getErrorMessage(
