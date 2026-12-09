@@ -90,13 +90,15 @@ function SiteHeader() {
               >
                 Find a job
               </a>
-              <NavLink
-                className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"
-                onClick={closeMenu}
-                to="/register"
-              >
-                For employers
-              </NavLink>
+              {!isAuthenticated && (
+                <NavLink
+                  className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"
+                  onClick={closeMenu}
+                  to="/register"
+                >
+                  For employers
+                </NavLink>
+              )}
             </nav>
             <div className="mt-auto grid gap-3 p-4">
               <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
@@ -168,13 +170,15 @@ function SiteHeader() {
           >
             Find a job
           </a>
-          <NavLink
-            className="rounded-lg px-2 py-2 text-sm text-muted-foreground transition hover:text-primary"
-            onClick={closeMenu}
-            to="/register"
-          >
-            For employers
-          </NavLink>
+          {!isAuthenticated && (
+            <NavLink
+              className="rounded-lg px-2 py-2 text-sm text-muted-foreground transition hover:text-primary"
+              onClick={closeMenu}
+              to="/register"
+            >
+              For employers
+            </NavLink>
+          )}
           <div className="flex items-center gap-2 md:ml-2">
             <ThemeToggle />
             {isAuthenticated && user ? (

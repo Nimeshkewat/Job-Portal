@@ -4,10 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import SiteHeader from "./components/SiteHeader";
 import { Toaster } from "./components/ui/sonner";
 import { Spinner } from "./components/ui/spinner";
-import {
-  PrivateRoute,
-  PublicRoute,
-} from "./components/AuthGuard/AuthGuard";
+import { PrivateRoute, PublicRoute } from "./components/AuthGuard/AuthGuard";
 
 const Home = lazy(() => import("./features/home/pages/Home"));
 const Login = lazy(() => import("./features/auth/pages/Login"));

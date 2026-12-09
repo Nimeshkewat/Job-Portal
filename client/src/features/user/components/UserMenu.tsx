@@ -1,6 +1,14 @@
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
+import { Link, useNavigate } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import type { User } from "@/types/user";
 
@@ -31,42 +39,59 @@ export function UserMenu({
   isPending: boolean;
   onLogout: () => void;
 }) {
+  const navigate = useNavigate();
   return (
-    <details className="relative">
-      <summary
+    <DropdownMenu>
+      <DropdownMenuTrigger
         aria-label={`Open ${user.fullname}'s profile menu`}
-        className="flex size-10 cursor-pointer list-none items-center justify-center rounded-full outline-none transition hover:ring-2 hover:ring-primary/30 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+        className="flex size-10 items-center justify-center rounded-full outline-none transition hover:ring-2 hover:ring-primary/30 focus-visible:ring-2 focus-visible:ring-ring"
       >
         <UserAvatar user={user} />
-      </summary>
-      <div className="absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg">
-        <div className="border-b border-border px-2 pb-3">
-          <Link
-            className="text-sm font-semibold text-foreground hover:text-primary"
-            to="/profile"
-          >
-            Profile
-          </Link>
-          <p className="mt-1 truncate text-sm">{user.fullname}</p>
-          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-        </div>
-        <Button
-          className="mt-3 w-full rounded-lg"
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="w-64 rounded-xl p-2"
+        sideOffset={8}
+      >
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col items-start gap-1 px-2 py-2">
+            <span className="max-w-full truncate text-sm font-semibold text-foreground">
+              {user.fullname}
+            </span>
+            <span className="max-w-full truncate text-xs font-normal text-muted-foreground">
+              {user.email}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          render={
+            <Link
+              className="cursor-pointer hover:bg-primary/10 transition"
+              to="/profile"
+            />
+          }
+        >
+          Profile
+        </DropdownMenuItem>
+        <DropdownMenuItem
           disabled={isPending}
-          onClick={onLogout}
-          type="button"
-          variant="outline"
+          onClick={() => {
+            onLogout();
+            navigate("/", { replace: true });
+          }}
+          className="cursor-pointer hover:bg-primary/10 transition mt-1"
         >
           {isPending ? (
             <>
               Logging out
-              <Spinner size="sm" />
+              <Spinner className="ml-auto" size="sm" />
             </>
           ) : (
             "Logout"
           )}
-        </Button>
-      </div>
-    </details>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
