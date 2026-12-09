@@ -1,7 +1,9 @@
+import { useAuth } from "@/context/AuthProvider";
 import { ArrowRight, BriefcaseBusiness } from "lucide-react";
 import { Link } from "react-router-dom";
 
 function HomeFooter() {
+  const { isAuthenticated } = useAuth();
   return (
     <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-border px-5 py-6 text-xs text-muted-foreground md:px-8">
       <Link
@@ -19,12 +21,14 @@ function HomeFooter() {
       <span className="order-3 w-full md:order-0 md:w-auto">
         Good work should find good people. © {new Date().getFullYear()} Careerly
       </span>
-      <Link
-        className="inline-flex items-center gap-1.5 font-medium text-foreground transition hover:text-primary"
-        to="/login"
-      >
-        Sign in <ArrowRight size={14} />
-      </Link>
+      {!isAuthenticated && (
+        <Link
+          className="inline-flex items-center gap-1.5 font-medium text-foreground transition hover:text-primary"
+          to="/login"
+        >
+          Sign in <ArrowRight size={14} />
+        </Link>
+      )}
     </footer>
   );
 }

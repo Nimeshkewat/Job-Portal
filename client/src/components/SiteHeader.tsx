@@ -72,14 +72,9 @@ function SiteHeader() {
           >
             <SheetHeader>
               <SheetTitle>Explore Careerly</SheetTitle>
-              <SheetDescription>
-                Choose where you want to go.
-              </SheetDescription>
+              <SheetDescription>Choose where you want to go.</SheetDescription>
             </SheetHeader>
-            <nav
-              aria-label="Mobile navigation"
-              className="grid gap-1 px-4"
-            >
+            <nav aria-label="Mobile navigation" className="grid gap-1 px-4">
               <NavLink
                 className={({ isActive }) =>
                   `rounded-lg px-3 py-3 text-sm transition hover:bg-muted hover:text-primary ${isActive ? "bg-muted text-primary" : "text-muted-foreground"}`
@@ -88,6 +83,15 @@ function SiteHeader() {
                 to="/"
               >
                 Home
+              </NavLink>
+              <NavLink
+                className={({ isActive }) =>
+                  `rounded-lg px-3 py-3 text-sm transition hover:bg-muted hover:text-primary ${isActive ? "bg-muted text-primary" : "text-muted-foreground"}`
+                }
+                onClick={closeMenu}
+                to="/profile"
+              >
+                profile
               </NavLink>
               <a
                 className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"
@@ -106,7 +110,9 @@ function SiteHeader() {
             </nav>
             <div className="mt-auto grid gap-3 p-4">
               <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
-                <span className="text-sm text-muted-foreground">Appearance</span>
+                <span className="text-sm text-muted-foreground">
+                  Appearance
+                </span>
                 <ThemeToggle />
               </div>
               {isAuthenticated && user ? (
@@ -132,6 +138,7 @@ function SiteHeader() {
                 </div>
               ) : (
                 <>
+                  {" "}
                   <NavLink
                     className="rounded-xl border border-border px-4 py-2.5 text-center text-sm font-medium text-foreground transition hover:bg-muted"
                     onClick={closeMenu}

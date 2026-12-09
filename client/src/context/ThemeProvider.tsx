@@ -1,7 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-// import { ThemeContext } from "@/components/theme/theme-context";
-// import type { Theme } from "@/components/theme/theme-context";
 type Theme = "light" | "dark";
 interface ThemeContextValue {
   theme: Theme;

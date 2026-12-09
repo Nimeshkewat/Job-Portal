@@ -1,11 +1,13 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { ThemeProvider } from "./components/theme/ThemeProvider";
 
 import SiteHeader from "./components/SiteHeader";
 import { Toaster } from "./components/ui/sonner";
 import { Spinner } from "./components/ui/spinner";
-import { PrivateRoute } from "./components/AuthGuard/AuthGuard";
+import {
+  PrivateRoute,
+  PublicRoute,
+} from "./components/AuthGuard/AuthGuard";
 
 const Home = lazy(() => import("./features/home/pages/Home"));
 const Login = lazy(() => import("./features/auth/pages/Login"));
@@ -34,12 +36,11 @@ function PageLoader() {
 function App() {
   return (
     <BrowserRouter>
-      <ThemeProvider>
-        <div className="min-h-screen bg-background text-foreground transition-colors">
-          <SiteHeader />
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Home />} />
+      <div className="min-h-screen bg-background text-foreground transition-colors">
+        <SiteHeader />
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
             <Route
               path="/profile"
               element={
@@ -48,20 +49,51 @@ function App() {
                 </PrivateRoute>
               }
             />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/verify-email" element={<VerifyEmail />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route
-                path="/reset-password/:token"
-                element={<ResetPassword />}
-              />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-          <Toaster closeButton position="top-right" richColors />
-        </div>
-      </ThemeProvider>
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicRoute>
+                  <Register />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/verify-email"
+              element={
+                <PublicRoute>
+                  <VerifyEmail />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/forgot-password"
+              element={
+                <PublicRoute>
+                  <ForgotPassword />
+                </PublicRoute>
+              }
+            />
+            <Route
+              path="/reset-password/:token"
+              element={
+                <PublicRoute>
+                  <ResetPassword />
+                </PublicRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+        <Toaster closeButton position="top-right" richColors />
+      </div>
     </BrowserRouter>
   );
 }

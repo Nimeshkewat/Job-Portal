@@ -21,6 +21,11 @@ export const login = async (values: LoginPayload) => {
   return data;
 };
 
+export const logout = async () => {
+  const { data } = await api.post<AuthResponse>(`${BASE}/logout`);
+  return data;
+};
+
 export const verifyEmail = async (values: VerifyEmailPayload) => {
   const { data } = await api.post<MessageResponse>(
     `${BASE}/verify-email`,
