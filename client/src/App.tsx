@@ -5,6 +5,7 @@ import { ThemeProvider } from "./components/theme/ThemeProvider";
 import SiteHeader from "./components/SiteHeader";
 import { Toaster } from "./components/ui/sonner";
 import { Spinner } from "./components/ui/spinner";
+import { PrivateRoute } from "./components/AuthGuard/AuthGuard";
 
 const Home = lazy(() => import("./features/home/pages/Home"));
 const Login = lazy(() => import("./features/auth/pages/Login"));
@@ -14,6 +15,7 @@ const ForgotPassword = lazy(
   () => import("./features/auth/pages/ForgotPassword"),
 );
 const ResetPassword = lazy(() => import("./features/auth/pages/ResetPassword"));
+const Profile = lazy(() => import("./features/user/pages/Profile"));
 
 function PageLoader() {
   return (
@@ -38,6 +40,14 @@ function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<Home />} />
+            <Route
+              path="/profile"
+              element={
+                <PrivateRoute>
+                  <Profile />
+                </PrivateRoute>
+              }
+            />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/verify-email" element={<VerifyEmail />} />
