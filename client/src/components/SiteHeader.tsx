@@ -14,7 +14,6 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { useAuth } from "@/context/AuthProvider";
 import { useLogout } from "@/features/auth/hooks/useLogout";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/utils/queryKeys";
 import { Spinner } from "./ui/spinner";
 import { useProfile } from "@/features/user/hooks/useProfile";
 import { UserAvatar, UserMenu } from "@/features/user/components/UserMenu";
@@ -30,8 +29,8 @@ function SiteHeader() {
 
   const handleLogout = () => {
     mutate(undefined, {
-      onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      onSuccess: () => {
+        queryClient.removeQueries();
       },
     });
   };
@@ -83,15 +82,6 @@ function SiteHeader() {
                 to="/"
               >
                 Home
-              </NavLink>
-              <NavLink
-                className={({ isActive }) =>
-                  `rounded-lg px-3 py-3 text-sm transition hover:bg-muted hover:text-primary ${isActive ? "bg-muted text-primary" : "text-muted-foreground"}`
-                }
-                onClick={closeMenu}
-                to="/profile"
-              >
-                profile
               </NavLink>
               <a
                 className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"

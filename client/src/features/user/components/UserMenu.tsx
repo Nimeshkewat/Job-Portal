@@ -1,10 +1,6 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Spinner } from "@/components/ui/spinner";
 import type { User } from "@/types/user";
 
@@ -20,7 +16,7 @@ export function UserAvatar({ user }: { user: UserAvatarProps }) {
 
   return (
     <Avatar aria-hidden="true" size="lg">
-      <AvatarImage alt="" src={user.imageUrl || undefined} />
+      <AvatarImage alt={user.fullname} src={user.imageUrl || undefined} />
       <AvatarFallback>{initials}</AvatarFallback>
     </Avatar>
   );

@@ -10,10 +10,12 @@ import { MutationError } from "@/features/auth/components/FormFeedback";
 import { loginSchema, type LoginFormValues } from "@/features/auth/schemas";
 import { getErrorMessage } from "@/features/auth/utils/getErrorMessage";
 import { useLogin } from "../hooks/useLogin";
+import { useQueryClient } from "@tanstack/react-query";
 
 function Login() {
   const navigate = useNavigate();
   const mutation = useLogin();
+  const queryClient = useQueryClient();
 
   const { handleSubmit, register, formState } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -30,8 +32,9 @@ function Login() {
         className="grid gap-4"
         onSubmit={handleSubmit((values) =>
           mutation.mutate(values, {
-            onSuccess: (response) => {
+            onSuccess: async (response) => {
               toast.success(response.message);
+              await queryClient.invalidateQueries();
               navigate("/", {
                 replace: true,
               });
