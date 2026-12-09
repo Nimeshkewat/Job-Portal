@@ -54,5 +54,4 @@ function Button({
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components -- This helper export only affects dev-mode Fast Refresh.
 export { Button, buttonVariants };
