@@ -11,10 +11,30 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { useAuth } from "@/context/AuthProvider";
+import { useLogout } from "@/features/auth/hooks/useLogout";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/utils/queryKeys";
+import { Spinner } from "./ui/spinner";
+import { useProfile } from "@/features/user/hooks/useProfile";
+import { UserAvatar, UserMenu } from "@/features/user/components/UserMenu";
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+  const { isAuthenticated } = useAuth();
+  const { data: profileData } = useProfile();
+  const { mutate, isPending } = useLogout();
+  const queryClient = useQueryClient();
+  const user = profileData?.success ? profileData.user : undefined;
+
+  const handleLogout = () => {
+    mutate(undefined, {
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      },
+    });
+  };
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur">
@@ -89,20 +109,45 @@ function SiteHeader() {
                 <span className="text-sm text-muted-foreground">Appearance</span>
                 <ThemeToggle />
               </div>
-              <NavLink
-                className="rounded-xl border border-border px-4 py-2.5 text-center text-sm font-medium text-foreground transition hover:bg-muted"
-                onClick={closeMenu}
-                to="/login"
-              >
-                Log in
-              </NavLink>
-              <NavLink
-                className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95"
-                onClick={closeMenu}
-                to="/register"
-              >
-                Get started
-              </NavLink>
+              {isAuthenticated && user ? (
+                <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
+                  <Link
+                    className="flex min-w-0 items-center gap-3"
+                    onClick={closeMenu}
+                    to="/profile"
+                  >
+                    <UserAvatar user={user} />
+                    <span className="truncate text-sm font-medium">
+                      {user.fullname}
+                    </span>
+                  </Link>
+                  <Button
+                    onClick={handleLogout}
+                    disabled={isPending}
+                    className="rounded-xl"
+                    size="sm"
+                  >
+                    {isPending ? <Spinner size="sm" /> : "Logout"}
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <NavLink
+                    className="rounded-xl border border-border px-4 py-2.5 text-center text-sm font-medium text-foreground transition hover:bg-muted"
+                    onClick={closeMenu}
+                    to="/login"
+                  >
+                    Log in
+                  </NavLink>
+                  <NavLink
+                    className="rounded-xl bg-primary px-4 py-2.5 text-center text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95"
+                    onClick={closeMenu}
+                    to="/register"
+                  >
+                    Get started
+                  </NavLink>
+                </>
+              )}
             </div>
           </SheetContent>
         </Sheet>
@@ -135,20 +180,30 @@ function SiteHeader() {
           </NavLink>
           <div className="flex items-center gap-2 md:ml-2">
             <ThemeToggle />
-            <NavLink
-              className="rounded-xl px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted"
-              onClick={closeMenu}
-              to="/login"
-            >
-              Log in
-            </NavLink>
-            <NavLink
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95"
-              onClick={closeMenu}
-              to="/register"
-            >
-              Get started
-            </NavLink>
+            {isAuthenticated && user ? (
+              <UserMenu
+                isPending={isPending}
+                onLogout={handleLogout}
+                user={user}
+              />
+            ) : (
+              <>
+                <NavLink
+                  className="rounded-xl px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-muted"
+                  onClick={closeMenu}
+                  to="/login"
+                >
+                  Log in
+                </NavLink>
+                <NavLink
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:brightness-95"
+                  onClick={closeMenu}
+                  to="/register"
+                >
+                  Get started
+                </NavLink>
+              </>
+            )}
           </div>
         </nav>
       </div>
