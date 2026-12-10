@@ -6,10 +6,12 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import AccountSecurityPanel from "@/features/user/components/AccountSecurityPanel";
 import ProfileHeader from "@/features/user/components/ProfileHeader";
 import ProfileIdentityCard from "@/features/user/components/ProfileIdentityCard";
 import ProfileInfoPanel from "@/features/user/components/ProfileInfoPanel";
 import { useProfile } from "@/features/user/hooks/useProfile";
+import { useDeleteImage } from "@/features/user/hooks/useDeleteImage";
 import { useUpdateProfile } from "@/features/user/hooks/useUpdateProfile";
 import { profileSchema, type ProfileFormValues } from "@/features/user/schemas";
 import type { ProfileResponse } from "@/features/user/types";
@@ -31,6 +33,7 @@ function Profile() {
   const { data, isPending, isError, error, refetch } = useProfile();
   const queryClient = useQueryClient();
   const updateProfile = useUpdateProfile();
+  const deleteImage = useDeleteImage();
   const [isEditing, setIsEditing] = useState(false);
   const [selectedImage, setSelectedImage] = useState<File | undefined>();
   const [imagePreview, setImagePreview] = useState<string>();
@@ -58,6 +61,25 @@ function Profile() {
   const handleImageChange = (image?: File) => {
     setSelectedImage(image);
     setImagePreview(image ? URL.createObjectURL(image) : undefined);
+  };
+
+  const handleRemoveImage = () => {
+    deleteImage.mutate(undefined, {
+      onSuccess: async (response) => {
+        setSelectedImage(undefined);
+        setImagePreview(undefined);
+        toast.success(response.message || "Profile photo removed.");
+        await queryClient.invalidateQueries({ queryKey: queryKeys.profile });
+      },
+      onError: (removeError) => {
+        toast.error(
+          getErrorMessage(
+            removeError,
+            "We couldn't remove your profile photo. Please try again.",
+          ),
+        );
+      },
+    });
   };
 
   const cancelEditing = () => {
@@ -140,7 +162,9 @@ function Profile() {
         <ProfileIdentityCard
           imagePreview={imagePreview}
           isEditing={isEditing}
+          isRemovingImage={deleteImage.isPending}
           onImageChange={handleImageChange}
+          onRemoveImage={handleRemoveImage}
           user={user}
         />
         <ProfileInfoPanel
@@ -157,6 +181,9 @@ function Profile() {
           saveError={updateProfile.isError ? updateProfile.error : undefined}
           user={user}
         />
+      </div>
+      <div className="mt-5">
+        <AccountSecurityPanel />
       </div>
     </main>
   );

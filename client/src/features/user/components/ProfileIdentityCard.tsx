@@ -3,8 +3,12 @@ import {
   BriefcaseBusiness,
   Camera,
   ShieldCheck,
+  Trash2,
+  X,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import type { ProfileResponse } from "@/features/user/types";
 
 type ProfileIdentity = Pick<
@@ -16,7 +20,9 @@ interface ProfileIdentityCardProps {
   user: ProfileIdentity;
   isEditing: boolean;
   imagePreview?: string;
+  isRemovingImage: boolean;
   onImageChange: (image?: File) => void;
+  onRemoveImage: () => void;
 }
 
 function getInitials(fullname: string) {
@@ -32,7 +38,9 @@ function ProfileIdentityCard({
   user,
   isEditing,
   imagePreview,
+  isRemovingImage,
   onImageChange,
+  onRemoveImage,
 }: ProfileIdentityCardProps) {
   return (
     <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
@@ -52,22 +60,56 @@ function ProfileIdentityCard({
             </AvatarFallback>
           </Avatar>
           {isEditing && (
-            <label
-              className="absolute bottom-0 right-0 grid size-9 cursor-pointer place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm transition hover:brightness-95 focus-within:ring-2 focus-within:ring-ring"
-              title="Choose a profile photo"
-            >
-              <Camera aria-hidden="true" size={16} />
-              <input
-                accept="image/*"
-                aria-label="Choose a profile photo"
-                className="sr-only"
-                onChange={(event) => {
-                  onImageChange(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-                type="file"
-              />
-            </label>
+            <div className="absolute -bottom-1 -right-1 flex items-center gap-1">
+              {imagePreview ? (
+                <Button
+                  aria-label="Discard selected profile photo"
+                  className="size-8 rounded-full border-2 border-card shadow-sm"
+                  disabled={isRemovingImage}
+                  onClick={() => onImageChange()}
+                  size="icon"
+                  type="button"
+                  variant="outline"
+                >
+                  <X aria-hidden="true" size={15} />
+                </Button>
+              ) : (
+                user.imageUrl && (
+                  <Button
+                    aria-label="Remove profile photo"
+                    className="size-8 rounded-full border-2 border-card shadow-sm"
+                    disabled={isRemovingImage}
+                    onClick={onRemoveImage}
+                    size="icon"
+                    type="button"
+                    variant="destructive"
+                  >
+                    {isRemovingImage ? (
+                      <Spinner size="sm" />
+                    ) : (
+                      <Trash2 aria-hidden="true" size={15} />
+                    )}
+                  </Button>
+                )
+              )}
+              <label
+                className="grid size-8 cursor-pointer place-items-center rounded-full border-2 border-card bg-primary text-primary-foreground shadow-sm transition hover:brightness-95 focus-within:ring-2 focus-within:ring-ring"
+                title="Choose a profile photo"
+              >
+                <Camera aria-hidden="true" size={15} />
+                <input
+                  accept="image/*"
+                  aria-label="Choose a profile photo"
+                  className="sr-only"
+                  disabled={isRemovingImage}
+                  onChange={(event) => {
+                    onImageChange(event.target.files?.[0]);
+                    event.target.value = "";
+                  }}
+                  type="file"
+                />
+              </label>
+            </div>
           )}
         </div>
         <h2 className="mt-4 wrap-break-word text-xl font-bold">

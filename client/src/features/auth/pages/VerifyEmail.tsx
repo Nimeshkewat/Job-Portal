@@ -80,6 +80,7 @@ function VerifyEmail() {
           label="Email address"
           placeholder="you@example.com"
           type="email"
+          readOnly
           {...register("email")}
         />
         <AuthInput

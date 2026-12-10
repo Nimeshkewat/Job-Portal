@@ -18,3 +18,21 @@ export interface UpdateProfilePayload {
   skills: string[];
   image?: File;
 }
+
+export interface UpdatePasswordPayload {
+  oldPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface UpdatePasswordResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface DeactivateAccountPayload {
+  password: string;
+}
+
+export type DeactivateAccountResponse = UpdatePasswordResponse;
+export type DeleteImageResponse = UpdatePasswordResponse;

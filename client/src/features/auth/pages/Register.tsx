@@ -74,7 +74,7 @@ function Register() {
           error={formState.errors.phoneNumber?.message}
           inputMode="tel"
           label="Phone number"
-          placeholder="91 98765 43210"
+          placeholder="98765 43210"
           prefixContent="+"
           {...register("phoneNumber")}
         />
