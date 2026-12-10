@@ -3,14 +3,18 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 interface AuthContextValue {
   isAuthenticated: boolean;
+  isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 function AuthProvider({ children }: { children: ReactNode }) {
-  const { data, isError } = useProfile();
+  const { data, isError, isLoading } = useProfile();
   const isAuthenticated = !isError && data?.success ? true : false;
-  const value = useMemo(() => ({ isAuthenticated }), [isAuthenticated]);
+  const value = useMemo(
+    () => ({ isAuthenticated, isLoading }),
+    [isAuthenticated, isLoading],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

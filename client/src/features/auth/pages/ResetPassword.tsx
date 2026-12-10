@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
 import AuthSuccess from "@/features/auth/components/AuthSuccess";
@@ -93,8 +94,16 @@ function ResetPassword() {
             disabled={mutation.isPending}
             type="submit"
           >
-            {mutation.isPending ? "Updating password…" : "Update password"}{" "}
-            <ArrowRight size={17} />
+            {mutation.isPending ? (
+              <>
+                <Spinner size="sm" />
+                Resetting password…
+              </>
+            ) : (
+              <>
+                Reset password <ArrowRight size={17} />
+              </>
+            )}
           </Button>
         </form>
       )}

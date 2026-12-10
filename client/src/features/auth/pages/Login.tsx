@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
 import { MutationError } from "@/features/auth/components/FormFeedback";
@@ -81,8 +82,16 @@ function Login() {
           disabled={mutation.isPending}
           type="submit"
         >
-          {mutation.isPending ? "Signing you in…" : "Sign in"}{" "}
-          <ArrowRight size={17} />
+          {mutation.isPending ? (
+            <>
+              <Spinner size="sm" />
+              Signing you in…
+            </>
+          ) : (
+            <>
+              Sign in <ArrowRight size={17} />
+            </>
+          )}
         </Button>
       </form>
       <p className="mt-6 text-center text-xs text-muted-foreground">

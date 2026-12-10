@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { MutationError } from "@/features/auth/components/FormFeedback";
 import {
   forgotPasswordSchema,
@@ -73,8 +74,16 @@ function ForgotPassword() {
             disabled={mutation.isPending}
             type="submit"
           >
-            {mutation.isPending ? "Sending reset link…" : "Send reset link"}{" "}
-            <ArrowRight size={17} />
+            {mutation.isPending ? (
+              <>
+                <Spinner size="sm" />
+                Sending reset link…
+              </>
+            ) : (
+              <>
+                Send reset link <ArrowRight size={17} />
+              </>
+            )}
           </Button>
         </form>
       )}

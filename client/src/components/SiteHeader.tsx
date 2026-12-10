@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,7 @@ import { UserAvatar, UserMenu } from "@/features/user/components/UserMenu";
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const { data: profileData } = useProfile();
   const { mutate, isPending } = useLogout();
   const queryClient = useQueryClient();
@@ -44,9 +44,12 @@ function SiteHeader() {
           onClick={closeMenu}
           to="/"
         >
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <BriefcaseBusiness size={19} strokeWidth={2.5} />
-          </span>
+          <img
+            alt="main-logo"
+            aria-hidden="true"
+            className="size-9 rounded-xl shadow-sm"
+            src="/favicon.svg"
+          />
           <span>
             career<span className="text-primary">ly</span>
           </span>
@@ -90,7 +93,7 @@ function SiteHeader() {
               >
                 Find a job
               </a>
-              {!isAuthenticated && (
+              {!isLoading && !isAuthenticated && (
                 <NavLink
                   className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"
                   onClick={closeMenu}
@@ -107,7 +110,13 @@ function SiteHeader() {
                 </span>
                 <ThemeToggle />
               </div>
-              {isAuthenticated && user ? (
+              {isLoading ? (
+                <Spinner
+                  className="mx-auto"
+                  label="Checking authentication"
+                  size="md"
+                />
+              ) : isAuthenticated && user ? (
                 <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
                   <Link
                     className="flex min-w-0 items-center gap-3"
@@ -170,7 +179,7 @@ function SiteHeader() {
           >
             Find a job
           </a>
-          {!isAuthenticated && (
+          {!isLoading && !isAuthenticated && (
             <NavLink
               className="rounded-lg px-2 py-2 text-sm text-muted-foreground transition hover:text-primary"
               onClick={closeMenu}
@@ -181,7 +190,9 @@ function SiteHeader() {
           )}
           <div className="flex items-center gap-2 md:ml-2">
             <ThemeToggle />
-            {isAuthenticated && user ? (
+            {isLoading ? (
+              <Spinner label="Checking authentication" size="md" />
+            ) : isAuthenticated && user ? (
               <UserMenu
                 isPending={isPending}
                 onLogout={handleLogout}

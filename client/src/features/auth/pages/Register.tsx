@@ -9,6 +9,7 @@ import {
 import { Controller, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
@@ -161,8 +162,16 @@ function Register() {
           disabled={mutation.isPending}
           type="submit"
         >
-          {mutation.isPending ? "Creating your account…" : "Create account"}{" "}
-          <ArrowRight size={17} />
+          {mutation.isPending ? (
+            <>
+              <Spinner size="sm" />
+              Creating your account…
+            </>
+          ) : (
+            <>
+              Create account <ArrowRight size={17} />
+            </>
+          )}
         </Button>
       </form>
       <p className="mt-3 text-center text-[10px] text-muted-foreground">

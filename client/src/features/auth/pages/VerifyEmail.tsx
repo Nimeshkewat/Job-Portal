@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import AuthLayout from "@/features/auth/components/AuthLayout";
 import AuthInput from "@/features/auth/components/AuthInput";
 import { MutationError } from "@/features/auth/components/FormFeedback";
@@ -109,8 +110,16 @@ function VerifyEmail() {
           disabled={verifyMutation.isPending}
           type="submit"
         >
-          {verifyMutation.isPending ? "Verifying…" : "Verify email"}{" "}
-          <ArrowRight size={17} />
+          {verifyMutation.isPending ? (
+            <>
+              <Spinner size="sm" />
+              Verifying…
+            </>
+          ) : (
+            <>
+              Verify email <ArrowRight size={17} />
+            </>
+          )}
         </Button>
       </form>
       <Button
@@ -120,7 +129,14 @@ function VerifyEmail() {
         onClick={resendCode}
         type="button"
       >
-        {resendMutation.isPending ? "Sending…" : "Didn't get the code? Resend"}
+        {resendMutation.isPending ? (
+          <>
+            <Spinner size="sm" />
+            Sending…
+          </>
+        ) : (
+          "Didn't get the code? Resend"
+        )}
       </Button>
       <MutationError>
         {resendMutation.isError

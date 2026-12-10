@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import { Spinner } from "@/components/ui/spinner";
 import { fetchJobs } from "@/features/jobs/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
 
@@ -41,8 +42,9 @@ function FeaturedJobs({ search }: FeaturedJobsProps) {
       {isLoading && (
         <div
           aria-live="polite"
-          className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground"
+          className="flex items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground"
         >
+          <Spinner label="Loading jobs" size="sm" />
           Finding the latest opportunities…
         </div>
       )}
