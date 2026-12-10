@@ -56,8 +56,30 @@ export const register = async (req: Request, res: Response) => {
   const otp = generateOtp();
   const hashedOtp = hashOtp(otp);
 
-  await redis.set(`otp:${user.email}`, hashedOtp, { EX: 300 });
-  await sendMail(user.email, "Verify Your Email", verifyEmailOtpTemplate(otp));
+  const otpKey = `otp:${user.email}`;
+  await redis.set(otpKey, hashedOtp, { EX: 300 });
+  try {
+    await sendMail(user.email, "Verify Your Email", verifyEmailOtpTemplate(otp));
+  } catch (emailError) {
+    let cleanupFailed = false;
+
+    try {
+      await prisma.user.delete({ where: { id: user.id } });
+      await redis.del(otpKey);
+    } catch (cleanupError) {
+      console.error("Failed to remove account after verification email failure:", cleanupError);
+      cleanupFailed = true;
+    }
+
+    if (cleanupFailed) {
+      throw new ApiError(
+        500,
+        "Registration could not be completed. Please contact support before trying again.",
+      );
+    }
+
+    throw emailError;
+  }
 
   res.status(201).json({
     success: true,

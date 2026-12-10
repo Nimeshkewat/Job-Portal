@@ -94,7 +94,7 @@ export const updateProfile = async (req: Request, res: Response) => {
       ...(imageUrl && { imageUrl, imagePublicId }),
       fullname: fullname ?? user.fullname,
       phoneNumber: phoneNumber ?? user.phoneNumber,
-      bio: bio ?? user.bio,
+      bio: bio !== undefined ? bio : user.bio,
       skills: parsedSkills ?? user.skills,
     },
     select: {
@@ -104,6 +104,9 @@ export const updateProfile = async (req: Request, res: Response) => {
       phoneNumber: true,
       role: true,
       bio: true,
+      isVerified: true,
+      createdAt: true,
+      resumeUrl: true,
       skills: true,
       imageUrl: true,
       resumeOriginalName: true,
@@ -135,16 +138,10 @@ export const updatePassword = async (req: Request, res: Response) => {
     where: { id: user.id },
     data: {
       password: hashedPassword,
-      refreshToken: null,
-      refreshTokenExpiresAt: null,
     },
   });
 
-  res
-    .clearCookie("accessToken", accessCookieOption())
-    .clearCookie("refreshToken", refreshCookieOption())
-    .status(200)
-    .json({ success: true, message: "Password updated successfully." });
+  res.status(200).json({ success: true, message: "Password updated successfully." });
 };
 
 export const deleteImage = async (req: Request, res: Response) => {
