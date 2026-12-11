@@ -1,6 +1,6 @@
 import { ArrowUpRight, BriefcaseBusiness, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Job } from "@/features/jobs/api";
+import type { Job } from "@/features/jobs/types";
 
 interface JobCardProps {
   job: Job;

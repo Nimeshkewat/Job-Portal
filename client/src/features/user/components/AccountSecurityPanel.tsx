@@ -103,7 +103,9 @@ function AccountSecurityPanel() {
           </div>
           <Button
             className="rounded-xl sm:justify-self-end"
-            disabled={activeAction !== null && activeAction !== "change-password"}
+            disabled={
+              activeAction !== null && activeAction !== "change-password"
+            }
             onClick={() =>
               activeAction === "change-password"
                 ? closeAction()
@@ -128,7 +130,10 @@ function AccountSecurityPanel() {
               ).map(([name, label, autoComplete]) => {
                 const error = passwordForm.formState.errors[name]?.message;
                 return (
-                  <label className="grid gap-2 text-sm font-semibold" key={name}>
+                  <label
+                    className="grid gap-2 text-sm font-semibold"
+                    key={name}
+                  >
                     {label}
                     <Input
                       autoComplete={autoComplete}

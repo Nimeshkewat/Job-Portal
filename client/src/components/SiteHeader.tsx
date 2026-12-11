@@ -86,13 +86,13 @@ function SiteHeader() {
               >
                 Home
               </NavLink>
-              <a
+              <NavLink
                 className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"
-                href="/#openings"
+                to="/jobs"
                 onClick={closeMenu}
               >
                 Find a job
-              </a>
+              </NavLink>
               {!isLoading && !isAuthenticated && (
                 <NavLink
                   className="rounded-lg px-3 py-3 text-sm text-muted-foreground transition hover:bg-muted hover:text-primary"
@@ -172,13 +172,13 @@ function SiteHeader() {
           >
             Home
           </NavLink>
-          <a
+          <NavLink
             className="rounded-lg px-2 py-2 text-sm text-muted-foreground transition hover:text-primary"
-            href="/#openings"
+            to="/jobs"
             onClick={closeMenu}
           >
             Find a job
-          </a>
+          </NavLink>
           {!isLoading && !isAuthenticated && (
             <NavLink
               className="rounded-lg px-2 py-2 text-sm text-muted-foreground transition hover:text-primary"

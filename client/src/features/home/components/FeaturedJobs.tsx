@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Spinner } from "@/components/ui/spinner";
 import { fetchJobs } from "@/features/jobs/api";
 import { JobCard } from "@/features/jobs/components/JobCard";
+import { queryKeys } from "@/utils/queryKeys";
 
 interface FeaturedJobsProps {
   search: string;
@@ -10,8 +12,8 @@ interface FeaturedJobsProps {
 
 function FeaturedJobs({ search }: FeaturedJobsProps) {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["jobs", search],
-    queryFn: () => fetchJobs(search),
+    queryKey: queryKeys.jobs({ search, limit: 3 }),
+    queryFn: () => fetchJobs({ search, limit: 3 }),
   });
 
   return (
@@ -31,12 +33,12 @@ function FeaturedJobs({ search }: FeaturedJobsProps) {
             Find a role that fits your life, not just your resume.
           </p>
         </div>
-        <a
+        <Link
           className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition hover:gap-3"
-          href="#openings"
+          to={search ? `/jobs?search=${encodeURIComponent(search)}` : "/jobs"}
         >
           Explore all jobs <ArrowRight size={16} />
-        </a>
+        </Link>
       </div>
 
       {isLoading && (

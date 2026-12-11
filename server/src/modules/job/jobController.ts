@@ -118,6 +118,12 @@ export const fetchJobs = async (req: Request, res: Response) => {
       OR: [
         { title: { contains: search, mode: "insensitive" } },
         { description: { contains: search, mode: "insensitive" } },
+        { requirements: { has: search } },
+        {
+          company: {
+            is: { name: { contains: search, mode: "insensitive" } },
+          },
+        },
       ],
     }),
 

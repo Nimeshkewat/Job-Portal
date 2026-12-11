@@ -15,6 +15,7 @@ const ForgotPassword = lazy(
 );
 const ResetPassword = lazy(() => import("./features/auth/pages/ResetPassword"));
 const Profile = lazy(() => import("./features/user/pages/Profile"));
+const Jobs = lazy(() => import("./features/jobs/pages/Jobs"));
 
 function PageLoader() {
   return (
@@ -38,6 +39,7 @@ function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/jobs" element={<Jobs />} />
             <Route
               path="/profile"
               element={
