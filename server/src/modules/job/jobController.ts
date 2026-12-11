@@ -3,6 +3,7 @@ import { prisma } from "../../lib/prisma.js";
 import { ApiError } from "../../utils/api-error.js";
 import { paginate } from "../../utils/paginate.js";
 import { Prisma } from "../../generated/prisma/client.js";
+import { CompanyApprovalStatus } from "../../generated/prisma/enums.js";
 
 export const postJob = async (req: Request, res: Response) => {
   const { title, description, requirements, salary, experience, location, jobType, position } =
@@ -11,9 +12,12 @@ export const postJob = async (req: Request, res: Response) => {
 
   const company = await prisma.company.findUnique({
     where: { userId },
-    select: { id: true, userId: true },
+    select: { id: true, approvalStatus: true },
   });
   if (!company) throw new ApiError(404, "Company Not Found.");
+  if (company.approvalStatus !== CompanyApprovalStatus.approved) {
+    throw new ApiError(403, "Your company must be approved before posting jobs.");
+  }
 
   const job = await prisma.job.create({
     data: {
@@ -112,6 +116,7 @@ export const fetchJobs = async (req: Request, res: Response) => {
             isVerified: true,
           },
         },
+        approvalStatus: CompanyApprovalStatus.approved,
       },
     },
     ...(search && {
@@ -176,6 +181,7 @@ export const fetchJob = async (req: Request, res: Response) => {
               isVerified: true,
             },
           },
+          approvalStatus: CompanyApprovalStatus.approved,
         },
       },
     },

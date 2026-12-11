@@ -2,7 +2,10 @@ import { Request, Response } from "express";
 import { ApiError } from "../../utils/api-error.js";
 import { prisma } from "../../lib/prisma.js";
 import { paginate } from "../../utils/paginate.js";
-import { ApplicationStatus } from "../../generated/prisma/enums.js";
+import {
+  ApplicationStatus,
+  CompanyApprovalStatus,
+} from "../../generated/prisma/enums.js";
 
 export const applyJob = async (req: Request, res: Response) => {
   const { userId } = req.user;
@@ -27,6 +30,7 @@ export const applyJob = async (req: Request, res: Response) => {
               isVerified: true,
             },
           },
+          approvalStatus: CompanyApprovalStatus.approved,
         },
       },
     },

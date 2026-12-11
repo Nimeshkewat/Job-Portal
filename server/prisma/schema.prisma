@@ -13,6 +13,12 @@ enum UserRole {
   admin     @map("admin")
 }
 
+enum CompanyApprovalStatus {
+  pending  @map("pending")
+  approved @map("approved")
+  rejected @map("rejected")
+}
+
 model User {
   id                          String        @id @default(cuid())
   fullname                    String
@@ -61,18 +67,22 @@ model Job {
 }
 
 model Company {
-  id              String   @id @default(cuid())
-  userId          String   @unique
+  id              String                @id @default(cuid())
+  userId          String                @unique
   name            String
   description     String?
   website         String?
   location        String
   logoUrl         String?
   logoUrlPublicId String?
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approvalStatus  CompanyApprovalStatus @default(pending)
+  reviewedAt      DateTime?
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   jobs            Job[]
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([approvalStatus])
 }
 
 enum ApplicationStatus {

@@ -9,7 +9,7 @@ export const registerCompany = async (req: Request, res: Response) => {
   const { name, location } = req.body;
 
   const existingCompany = await prisma.company.findUnique({
-    where: { id: userId },
+    where: { userId },
   });
   if (existingCompany) throw new ApiError(400, "Company already exist.");
 
@@ -70,6 +70,8 @@ export const updateCompany = async (req: Request, res: Response) => {
       location: location ?? company.location,
       website: website ?? company.website,
       description: description ?? company.description,
+      approvalStatus: "pending",
+      reviewedAt: null,
     },
   });
 
