@@ -4,7 +4,11 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import SiteHeader from "./components/SiteHeader";
 import { Toaster } from "./components/ui/sonner";
 import { Spinner } from "./components/ui/spinner";
-import { PrivateRoute, PublicRoute } from "./components/AuthGuard/AuthGuard";
+import {
+  PrivateRoute,
+  PublicRoute,
+  RecruiterRoute,
+} from "./components/AuthGuard/AuthGuard";
 
 const Home = lazy(() => import("./features/home/pages/Home"));
 const Login = lazy(() => import("./features/auth/pages/Login"));
@@ -16,6 +20,9 @@ const ForgotPassword = lazy(
 const ResetPassword = lazy(() => import("./features/auth/pages/ResetPassword"));
 const Profile = lazy(() => import("./features/user/pages/Profile"));
 const Jobs = lazy(() => import("./features/jobs/pages/Jobs"));
+const RecruiterDashboard = lazy(
+  () => import("./features/recruiter/pages/RecruiterDashboard"),
+);
 
 function PageLoader() {
   return (
@@ -40,6 +47,14 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/jobs" element={<Jobs />} />
+            <Route
+              path="/recruiter"
+              element={
+                <RecruiterRoute>
+                  <RecruiterDashboard />
+                </RecruiterRoute>
+              }
+            />
             <Route
               path="/profile"
               element={

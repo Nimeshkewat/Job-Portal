@@ -94,6 +94,21 @@ export const deleteJob = async (req: Request, res: Response) => {
   res.status(200).json({ success: true, message: "Job Deleted." });
 };
 
+export const fetchRecruiterJobs = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+
+  const jobs = await prisma.job.findMany({
+    where: {
+      company: {
+        is: { userId },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+
+  res.status(200).json({ success: true, jobs });
+};
+
 export const fetchJobs = async (req: Request, res: Response) => {
   const page = req.query.page === undefined ? undefined : Number(req.query.page);
   const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);

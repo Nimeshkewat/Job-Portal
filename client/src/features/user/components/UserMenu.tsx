@@ -35,7 +35,7 @@ export function UserMenu({
   isPending,
   onLogout,
 }: {
-  user: Pick<User, "fullname" | "imageUrl" | "email">;
+  user: Pick<User, "fullname" | "imageUrl" | "email" | "role">;
   isPending: boolean;
   onLogout: () => void;
 }) {
@@ -74,6 +74,18 @@ export function UserMenu({
         >
           Profile
         </DropdownMenuItem>
+        {user.role === "recruiter" && (
+          <DropdownMenuItem
+            render={
+              <Link
+                className="cursor-pointer hover:bg-primary/10 transition"
+                to="/recruiter"
+              />
+            }
+          >
+            Recruiter workspace
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem
           disabled={isPending}
           onClick={() => {

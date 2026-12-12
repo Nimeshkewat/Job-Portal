@@ -102,6 +102,17 @@ function SiteHeader() {
                   For employers
                 </NavLink>
               )}
+              {user?.role === "recruiter" && (
+                <NavLink
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-3 text-sm transition hover:bg-muted hover:text-primary ${isActive ? "bg-muted text-primary" : "text-muted-foreground"}`
+                  }
+                  onClick={closeMenu}
+                  to="/recruiter"
+                >
+                  Recruiter workspace
+                </NavLink>
+              )}
             </nav>
             <div className="mt-auto grid gap-3 p-4">
               <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
