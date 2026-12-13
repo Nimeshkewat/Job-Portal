@@ -76,8 +76,8 @@ function CompanyForm({
       </div>
       {company && (
         <p className="mb-5 rounded-xl border border-primary/30 bg-primary-soft p-4 text-sm leading-6 text-primary">
-          Saving company changes sends your profile for review again. Job
-          listings will be hidden until it is approved.
+          Editing your company profile won't restart review or change its
+          current approval status.
         </p>
       )}
       <form

@@ -13,7 +13,10 @@ function RecruiterLayout() {
   if (companyQuery.isPending) {
     return (
       <main className="grid min-h-[calc(100vh-4.5rem)] place-items-center px-5">
-        <div className="flex items-center gap-3 text-sm text-muted-foreground" role="status">
+        <div
+          className="flex items-center gap-3 text-sm text-muted-foreground"
+          role="status"
+        >
           <Spinner label="Loading recruiter workspace" size="md" />
           Loading recruiter workspace…
         </div>
