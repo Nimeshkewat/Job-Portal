@@ -12,8 +12,8 @@ export interface User {
   isDeactivated: boolean;
   bio?: string;
   skills: string[];
-  resumeUrl?: string;
-  resumeOriginalName?: string;
+  resumeUrl?: string | null;
+  resumeOriginalName?: string | null;
   imageUrl: string;
   createdAt: string;
   updatedAt: string;

@@ -10,6 +10,7 @@ import AccountSecurityPanel from "@/features/user/components/AccountSecurityPane
 import ProfileHeader from "@/features/user/components/ProfileHeader";
 import ProfileIdentityCard from "@/features/user/components/ProfileIdentityCard";
 import ProfileInfoPanel from "@/features/user/components/ProfileInfoPanel";
+import ResumePanel from "@/features/user/components/ResumePanel";
 import { useProfile } from "@/features/user/hooks/useProfile";
 import { useDeleteImage } from "@/features/user/hooks/useDeleteImage";
 import { useUpdateProfile } from "@/features/user/hooks/useUpdateProfile";
@@ -182,6 +183,11 @@ function Profile() {
           user={user}
         />
       </div>
+      {user.role === "student" && (
+        <div className="mt-5">
+          <ResumePanel user={user} />
+        </div>
+      )}
       <div className="mt-5">
         <AccountSecurityPanel />
       </div>

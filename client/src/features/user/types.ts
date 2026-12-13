@@ -30,6 +30,16 @@ export interface UpdatePasswordResponse {
   message: string;
 }
 
+export interface ResumeResponse {
+  success: boolean;
+  message: string;
+  user: {
+    id: string;
+    resumeUrl: string | null;
+    resumeOriginalName: string | null;
+  };
+}
+
 export interface DeactivateAccountPayload {
   password: string;
 }

@@ -264,6 +264,18 @@ function JobDetails() {
             </Button>
           )}
 
+          {isCandidate &&
+            !user?.resumeUrl &&
+            !hasApplied &&
+            !applicationStatusQuery.isPending && (
+              <p className="mt-3 rounded-xl border border-primary/30 bg-primary-soft p-3 text-xs leading-5 text-primary">
+                You haven&apos;t added a resume yet.{" "}
+                <Link className="font-semibold underline" to="/profile">
+                  Upload one from your profile
+                </Link>
+                . You can still apply without it.
+              </p>
+            )}
           {applicationStatusQuery.isError && isCandidate && (
             <p className="mt-3 text-xs leading-5 text-danger" role="alert">
               We couldn&apos;t check your application status. Please refresh

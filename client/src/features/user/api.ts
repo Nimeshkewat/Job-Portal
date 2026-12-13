@@ -4,6 +4,7 @@ import type {
   DeactivateAccountResponse,
   DeleteImageResponse,
   ProfileResponse,
+  ResumeResponse,
   UpdatePasswordPayload,
   UpdatePasswordResponse,
   UpdateProfilePayload,
@@ -30,6 +31,19 @@ export const updateProfile = async (profile: UpdateProfilePayload) => {
 
 export const deleteImage = async () => {
   const { data } = await api.delete<DeleteImageResponse>(BASE);
+  return data;
+};
+
+export const uploadResume = async (resume: File) => {
+  const formData = new FormData();
+  formData.append("resume", resume);
+
+  const { data } = await api.patch<ResumeResponse>(`${BASE}/resume`, formData);
+  return data;
+};
+
+export const deleteResume = async () => {
+  const { data } = await api.delete<ResumeResponse>(`${BASE}/resume`);
   return data;
 };
 
