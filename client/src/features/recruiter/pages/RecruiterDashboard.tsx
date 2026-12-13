@@ -6,6 +6,7 @@ import { getErrorMessage } from "@/features/auth/utils/getErrorMessage";
 import CompanyForm from "../components/CompanyForm";
 import JobForm from "../components/JobForm";
 import MyJobsPanel from "../components/MyJobsPanel";
+import CompanyApplicationsPanel from "../components/CompanyApplicationsPanel";
 import { useCompany, useCreateCompany } from "../hooks/useCompany";
 import { usePostJob } from "../hooks/usePostJob";
 import type { JobFormValues } from "../schemas";
@@ -124,6 +125,7 @@ function RecruiterDashboard() {
             </section>
 
             <MyJobsPanel />
+            <CompanyApplicationsPanel />
 
             {company.approvalStatus === "approved" && (
               <>
