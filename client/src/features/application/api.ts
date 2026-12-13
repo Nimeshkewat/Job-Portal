@@ -22,6 +22,18 @@ export const fetchCompanyApplications = async (page: number, limit: number) => {
   return data;
 };
 
+export const fetchJobApplicants = async (
+  jobId: string,
+  page: number,
+  limit: number,
+) => {
+  const { data } = await api.get<CompanyApplicationsResponse>(
+    `${BASE}/${jobId}/applicants`,
+    { params: { page, limit } },
+  );
+  return data;
+};
+
 export const updateApplicationStatus = async ({
   applicationId,
   status,

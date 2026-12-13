@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useCompanyApplications } from "@/features/application/hooks/useCompanyApplications";
+import { useJobApplicants } from "@/features/application/hooks/useJobApplicants";
 import { useUpdateApplicationStatus } from "@/features/application/hooks/useUpdateApplicationStatus";
 import type { ApplicationStatus } from "@/features/application/types";
 import { getErrorMessage } from "@/features/auth/utils/getErrorMessage";
@@ -16,9 +17,22 @@ function statusStyle(status: ApplicationStatus) {
   return "bg-primary-soft text-primary";
 }
 
-function CompanyApplicationsPanel() {
+function CompanyApplicationsPanel({ jobId }: { jobId?: string }) {
   const [page, setPage] = useState(1);
-  const applicationsQuery = useCompanyApplications(page, PAGE_SIZE);
+  const companyApplicationsQuery = useCompanyApplications(
+    page,
+    PAGE_SIZE,
+    !jobId,
+  );
+  const jobApplicantsQuery = useJobApplicants(
+    jobId ?? "",
+    page,
+    PAGE_SIZE,
+    Boolean(jobId),
+  );
+  const applicationsQuery = jobId
+    ? jobApplicantsQuery
+    : companyApplicationsQuery;
   const updateStatus = useUpdateApplicationStatus();
   const data = applicationsQuery.data;
   const applications = data?.applications ?? [];
@@ -30,9 +44,13 @@ function CompanyApplicationsPanel() {
         <p className="text-xs font-bold tracking-[0.14em] text-primary">
           RECRUITER PANEL
         </p>
-        <h2 className="mt-2 text-xl font-bold">Candidate applications</h2>
+        <h2 className="mt-2 text-xl font-bold">
+          {jobId ? "Applicants for this job" : "Candidate applications"}
+        </h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Review candidate profiles and update the status of each application.
+          {jobId
+            ? "Review candidates for this role and update their application status."
+            : "Review candidate profiles and update the status of each application."}
         </p>
       </div>
 
@@ -67,9 +85,13 @@ function CompanyApplicationsPanel() {
           <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
             <BriefcaseBusiness aria-hidden="true" size={22} />
           </span>
-          <h3 className="mt-4 font-semibold">No candidate applications yet</h3>
+          <h3 className="mt-4 font-semibold">
+            {jobId ? "No applicants for this job yet" : "No candidate applications yet"}
+          </h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Applications for your jobs will appear here.
+            {jobId
+              ? "Candidates who apply for this role will appear here."
+              : "Applications for your jobs will appear here."}
           </p>
         </div>
       )}

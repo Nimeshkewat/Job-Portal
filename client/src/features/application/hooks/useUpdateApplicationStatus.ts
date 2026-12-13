@@ -6,7 +6,13 @@ export const useUpdateApplicationStatus = () => {
 
   return useMutation({
     mutationFn: updateApplicationStatus,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["applications", "company"] }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ["applications", "company"],
+        }),
+        queryClient.invalidateQueries({ queryKey: ["applications", "job"] }),
+      ]);
+    },
   });
 };

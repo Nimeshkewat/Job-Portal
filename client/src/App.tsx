@@ -26,6 +26,27 @@ const Applications = lazy(() => import("./features/user/pages/Applications"));
 const RecruiterDashboard = lazy(
   () => import("./features/recruiter/pages/RecruiterDashboard"),
 );
+const RecruiterLayout = lazy(
+  () => import("./features/recruiter/components/RecruiterLayout"),
+);
+const RecruiterJobsPage = lazy(
+  () => import("./features/recruiter/pages/RecruiterJobsPage"),
+);
+const CreateJobPage = lazy(
+  () => import("./features/recruiter/pages/CreateJobPage"),
+);
+const EditJobPage = lazy(
+  () => import("./features/recruiter/pages/EditJobPage"),
+);
+const RecruiterApplicationsPage = lazy(
+  () => import("./features/recruiter/pages/RecruiterApplicationsPage"),
+);
+const RecruiterJobApplicantsPage = lazy(
+  () => import("./features/recruiter/pages/RecruiterJobApplicantsPage"),
+);
+const CompanySettings = lazy(
+  () => import("./features/recruiter/pages/CompanySettings"),
+);
 
 function PageLoader() {
   return (
@@ -63,10 +84,25 @@ function App() {
               path="/recruiter"
               element={
                 <RecruiterRoute>
-                  <RecruiterDashboard />
+                  <RecruiterLayout />
                 </RecruiterRoute>
               }
-            />
+            >
+              <Route index element={<RecruiterDashboard />} />
+              <Route path="jobs" element={<RecruiterJobsPage />} />
+              <Route path="jobs/new" element={<CreateJobPage />} />
+              <Route path="jobs/:jobId/edit" element={<EditJobPage />} />
+              <Route
+                path="jobs/:jobId/applicants"
+                element={<RecruiterJobApplicantsPage />}
+              />
+              <Route
+                path="applications"
+                element={<RecruiterApplicationsPage />}
+              />
+              <Route path="company" element={<CompanySettings />} />
+              <Route path="*" element={<Navigate to="/recruiter" replace />} />
+            </Route>
             <Route
               path="/profile"
               element={

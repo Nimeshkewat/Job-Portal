@@ -22,6 +22,12 @@ export interface CompanyPayload {
   location: string;
 }
 
+export interface CompanyUpdatePayload extends CompanyPayload {
+  website: string;
+  description: string;
+  logo?: File;
+}
+
 export interface JobPayload {
   title: string;
   description: string;

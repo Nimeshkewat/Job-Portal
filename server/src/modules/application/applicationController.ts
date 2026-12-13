@@ -137,6 +137,15 @@ export const fetchApplicants = async (req: Request, res: Response) => {
         take,
         orderBy: { createdAt: "desc" },
         include: {
+          job: {
+            select: {
+              id: true,
+              title: true,
+              position: true,
+              location: true,
+              jobType: true,
+            },
+          },
           applicant: {
             select: {
               id: true,

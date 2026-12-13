@@ -11,6 +11,11 @@ export const companySchema = z.object({
     .trim()
     .min(1, "Enter your company location.")
     .max(100, "Location must be 100 characters or fewer."),
+  website: z.string().trim().max(50, "Website must be 50 characters or fewer."),
+  description: z
+    .string()
+    .trim()
+    .max(500, "Description must be 500 characters or fewer."),
 });
 
 export const jobSchema = z.object({

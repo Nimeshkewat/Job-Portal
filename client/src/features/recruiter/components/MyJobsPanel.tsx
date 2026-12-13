@@ -1,50 +1,21 @@
-import { BriefcaseBusiness, Pencil, Trash2 } from "lucide-react";
+import { BriefcaseBusiness, Pencil, Trash2, Users } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/features/auth/utils/getErrorMessage";
-import { useDeleteRecruiterJob, useUpdateRecruiterJob } from "../hooks/useManageJob";
+import { useDeleteRecruiterJob } from "../hooks/useManageJob";
 import { useRecruiterJobs } from "../hooks/useRecruiterJobs";
-import type { JobFormInput, JobFormValues } from "../schemas";
-import type { RecruiterJob } from "../types";
-import { toJobPayload } from "../utils";
-import JobForm from "./JobForm";
-
-function getJobFormValues(job: RecruiterJob): JobFormInput {
-  return {
-    title: job.title,
-    description: job.description,
-    requirements: job.requirements.join("\n"),
-    salary: String(job.salary),
-    experience: String(job.experience),
-    location: job.location,
-    jobType: job.jobType,
-    position: job.position,
-  };
-}
 
 function MyJobsPanel() {
   const jobsQuery = useRecruiterJobs();
-  const updateJob = useUpdateRecruiterJob();
   const deleteJob = useDeleteRecruiterJob();
-  const [editingJob, setEditingJob] = useState<RecruiterJob | null>(null);
-  const [jobToDelete, setJobToDelete] = useState<RecruiterJob | null>(null);
-
-  const saveJob = (values: JobFormValues) => {
-    if (!editingJob) return;
-
-    updateJob.mutate(
-      { jobId: editingJob.id, job: toJobPayload(values) },
-      {
-        onSuccess: () => setEditingJob(null),
-      },
-    );
-  };
+  const [jobToDelete, setJobToDelete] = useState<string | null>(null);
 
   const confirmDelete = () => {
     if (!jobToDelete) return;
 
-    deleteJob.mutate(jobToDelete.id, {
+    deleteJob.mutate(jobToDelete, {
       onSuccess: () => setJobToDelete(null),
     });
   };
@@ -120,16 +91,20 @@ function MyJobsPanel() {
                     {job.salary.toLocaleString("en-IN")} per year
                   </p>
                 </div>
-                <div className="flex shrink-0 gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
                   <Button
                     className="rounded-xl"
-                    disabled={deleteJob.isPending || updateJob.isPending}
-                    onClick={() => {
-                      updateJob.reset();
-                      setJobToDelete(null);
-                      setEditingJob(job);
-                    }}
-                    type="button"
+                    disabled={deleteJob.isPending}
+                    render={<Link to={`/recruiter/jobs/${job.id}/applicants`} />}
+                    variant="outline"
+                  >
+                    <Users aria-hidden="true" size={15} />
+                    Applicants
+                  </Button>
+                  <Button
+                    className="rounded-xl"
+                    disabled={deleteJob.isPending}
+                    render={<Link to={`/recruiter/jobs/${job.id}/edit`} />}
                     variant="outline"
                   >
                     <Pencil aria-hidden="true" size={15} />
@@ -137,11 +112,10 @@ function MyJobsPanel() {
                   </Button>
                   <Button
                     className="rounded-xl"
-                    disabled={deleteJob.isPending || updateJob.isPending}
+                    disabled={deleteJob.isPending}
                     onClick={() => {
                       deleteJob.reset();
-                      setEditingJob(null);
-                      setJobToDelete(job);
+                      setJobToDelete(job.id);
                     }}
                     type="button"
                     variant="outline"
@@ -152,7 +126,7 @@ function MyJobsPanel() {
                 </div>
               </div>
 
-              {jobToDelete?.id === job.id && (
+              {jobToDelete === job.id && (
                 <div className="mt-4 rounded-xl border border-danger/30 bg-danger-soft p-4">
                   <p className="text-sm text-danger">
                     Delete “{job.title}”? This also deletes its applications.
@@ -191,14 +165,6 @@ function MyJobsPanel() {
         </ul>
       )}
 
-      {updateJob.isError && (
-        <p className="mt-4 text-sm text-danger" role="alert">
-          {getErrorMessage(
-            updateJob.error,
-            "We couldn't update this job. Please try again.",
-          )}
-        </p>
-      )}
       {deleteJob.isError && (
         <p className="mt-4 text-sm text-danger" role="alert">
           {getErrorMessage(
@@ -211,23 +177,6 @@ function MyJobsPanel() {
         <p className="mt-4 text-sm text-success" role="status">
           {deleteJob.data.message || "Job deleted."}
         </p>
-      )}
-
-      {editingJob && (
-        <div className="mt-6 border-t border-border pt-6">
-          <JobForm
-            key={editingJob.id}
-            error={updateJob.error}
-            initialValues={getJobFormValues(editingJob)}
-            isSaving={updateJob.isPending}
-            onCancel={() => {
-              updateJob.reset();
-              setEditingJob(null);
-            }}
-            onSubmit={saveJob}
-            submitLabel="Save changes"
-          />
-        </div>
       )}
     </section>
   );

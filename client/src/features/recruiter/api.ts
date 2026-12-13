@@ -3,6 +3,7 @@ import { api } from "@/lib/axios";
 import type {
   CompanyPayload,
   CompanyResponse,
+  CompanyUpdatePayload,
   JobPayload,
   JobPostResponse,
   RecruiterJobsResponse,
@@ -25,6 +26,25 @@ export const fetchCompany = async () => {
 
 export const createCompany = async (company: CompanyPayload) => {
   const { data } = await api.post<CompanyResponse>(COMPANY_BASE, company);
+  return data;
+};
+
+export const updateCompany = async (company: CompanyUpdatePayload) => {
+  const formData = new FormData();
+  formData.append("name", company.name);
+  formData.append("location", company.location);
+  formData.append("website", company.website);
+  formData.append("description", company.description);
+  if (company.logo) formData.append("logo", company.logo);
+
+  const { data } = await api.patch<CompanyResponse>(COMPANY_BASE, formData);
+  return data;
+};
+
+export const deleteCompany = async () => {
+  const { data } = await api.delete<{ success: boolean; message: string }>(
+    COMPANY_BASE,
+  );
   return data;
 };
 

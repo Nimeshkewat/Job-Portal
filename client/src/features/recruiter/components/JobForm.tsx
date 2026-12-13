@@ -23,6 +23,7 @@ function JobForm({
   onSubmit,
   initialValues = blankValues,
   submitLabel = "Post job",
+  heading = "Post a job",
   onCancel,
 }: {
   isSaving: boolean;
@@ -30,6 +31,7 @@ function JobForm({
   onSubmit: (values: JobFormValues) => void;
   initialValues?: JobFormInput;
   submitLabel?: string;
+  heading?: string;
   onCancel?: () => void;
 }) {
   const form = useForm<JobFormInput, unknown, JobFormValues>({
@@ -42,9 +44,9 @@ function JobForm({
     <section className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8">
       <div className="mb-6">
         <p className="text-xs font-bold tracking-[0.14em] text-primary">
-          NEW OPPORTUNITY
+          {heading === "Edit job" ? "JOB DETAILS" : "NEW OPPORTUNITY"}
         </p>
-        <h2 className="mt-2 text-xl font-bold">Post a job</h2>
+        <h2 className="mt-2 text-xl font-bold">{heading}</h2>
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
           Share the role details with candidates. Requirements can be entered
           one per line.
