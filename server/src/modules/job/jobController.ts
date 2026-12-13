@@ -200,6 +200,18 @@ export const fetchJob = async (req: Request, res: Response) => {
         },
       },
     },
+    include: {
+      company: {
+        select: {
+          id: true,
+          name: true,
+          location: true,
+          logoUrl: true,
+          description: true,
+          website: true,
+        },
+      },
+    },
   });
   if (!job) throw new ApiError(404, "Job Not Found.");
 

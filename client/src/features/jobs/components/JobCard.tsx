@@ -1,4 +1,5 @@
 import { ArrowUpRight, BriefcaseBusiness, MapPin } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import type { Job } from "@/features/jobs/types";
 
@@ -60,11 +61,11 @@ export function JobCard({ job }: JobCardProps) {
         <Button
           aria-label={`View ${job.title}`}
           className="size-9 rounded-xl border-border bg-card p-0 text-primary transition hover:bg-primary-soft"
+          render={<Link to={`/jobs/${job.id}`} />}
           size="icon"
-          type="button"
           variant="outline"
         >
-          <ArrowUpRight size={18} />
+          <ArrowUpRight aria-hidden="true" size={18} />
         </Button>
       </div>
     </article>

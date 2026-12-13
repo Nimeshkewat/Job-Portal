@@ -6,6 +6,7 @@ import { ApplicationStatus, CompanyApprovalStatus } from "../../generated/prisma
 
 export const applyJob = async (req: Request, res: Response) => {
   const { userId } = req.user;
+  if (req.user.role !== "student") throw new ApiError(403, "Only candidates can apply for jobs.");
 
   const { jobId } = req.params;
   if (typeof jobId !== "string") throw new ApiError(400, "Invalid job id.");
@@ -42,6 +43,19 @@ export const applyJob = async (req: Request, res: Response) => {
   res.status(201).json({ success: true, message: "Job Applied Successfully.", application });
 };
 
+export const fetchJobApplicationStatus = async (req: Request, res: Response) => {
+  const { userId } = req.user;
+  const { jobId } = req.params;
+  if (typeof jobId !== "string") throw new ApiError(400, "Invalid job id.");
+
+  const application = await prisma.application.findUnique({
+    where: { jobId_applicantId: { jobId, applicantId: userId } },
+    select: { id: true, status: true, createdAt: true },
+  });
+
+  res.status(200).json({ success: true, application });
+};
+
 export const fetchAppliedJobs = async (req: Request, res: Response) => {
   const { userId } = req.user;
   const page = req.query.page === undefined ? undefined : Number(req.query.page);
@@ -61,7 +75,18 @@ export const fetchAppliedJobs = async (req: Request, res: Response) => {
             select: { fullname: true, email: true, id: true, imageUrl: true },
           },
           job: {
-            select: { title: true, description: true, position: true, salary: true, company: true },
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              position: true,
+              salary: true,
+              location: true,
+              jobType: true,
+              company: {
+                select: { name: true, location: true, logoUrl: true },
+              },
+            },
           },
         },
       }),

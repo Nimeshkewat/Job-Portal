@@ -9,10 +9,13 @@ export interface Job {
   salary: number;
   experience: number;
   createdAt: string;
+  updatedAt: string;
   company: {
     name: string;
     location: string;
     logoUrl?: string | null;
+    description?: string | null;
+    website?: string | null;
   };
 }
 
@@ -29,6 +32,11 @@ export interface JobsResponse {
   };
 }
 
+export interface JobDetailsResponse {
+  success: boolean;
+  job: Job;
+}
+
 export interface JobsQuery {
   page?: number;
   limit?: number;
@@ -38,4 +46,23 @@ export interface JobsQuery {
   position?: string;
   salary?: number;
   experience?: number;
+}
+
+export interface ApplyJobResponse {
+  success: boolean;
+  message: string;
+  application: {
+    id: string;
+    status: "PENDING" | "ACCEPTED" | "REJECTED";
+    createdAt: string;
+  };
+}
+
+export interface JobApplicationStatusResponse {
+  success: boolean;
+  application: {
+    id: string;
+    status: "PENDING" | "ACCEPTED" | "REJECTED";
+    createdAt: string;
+  } | null;
 }
