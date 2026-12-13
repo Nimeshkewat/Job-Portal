@@ -48,6 +48,16 @@ export const RecruiterRoute = ({ children }: { children: React.ReactNode }) => {
   return children;
 };
 
+export const StudentRoute = ({ children }: { children: React.ReactNode }) => {
+  const { data, isLoading } = useProfile();
+  if (isLoading) return <PageLoader />;
+
+  if (!data?.success) return <Navigate to="/" replace />;
+  if (data.user.role !== "student") return <Navigate to="/" replace />;
+
+  return children;
+};
+
 export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   const { data, isLoading } = useProfile();
   if (isLoading) return <PageLoader />;

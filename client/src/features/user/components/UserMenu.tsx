@@ -74,6 +74,18 @@ export function UserMenu({
         >
           Profile
         </DropdownMenuItem>
+        {user.role === "student" && (
+          <DropdownMenuItem
+            render={
+              <Link
+                className="cursor-pointer transition hover:bg-primary/10"
+                to="/applications"
+              />
+            }
+          >
+            My applications
+          </DropdownMenuItem>
+        )}
         {user.role === "recruiter" && (
           <DropdownMenuItem
             render={

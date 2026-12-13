@@ -8,6 +8,7 @@ import {
   PrivateRoute,
   PublicRoute,
   RecruiterRoute,
+  StudentRoute,
 } from "./components/AuthGuard/AuthGuard";
 
 const Home = lazy(() => import("./features/home/pages/Home"));
@@ -20,6 +21,8 @@ const ForgotPassword = lazy(
 const ResetPassword = lazy(() => import("./features/auth/pages/ResetPassword"));
 const Profile = lazy(() => import("./features/user/pages/Profile"));
 const Jobs = lazy(() => import("./features/jobs/pages/Jobs"));
+const JobDetails = lazy(() => import("./features/jobs/pages/JobDetails"));
+const Applications = lazy(() => import("./features/user/pages/Applications"));
 const RecruiterDashboard = lazy(
   () => import("./features/recruiter/pages/RecruiterDashboard"),
 );
@@ -47,6 +50,15 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/jobs" element={<Jobs />} />
+            <Route path="/jobs/:jobId" element={<JobDetails />} />
+            <Route
+              path="/applications"
+              element={
+                <StudentRoute>
+                  <Applications />
+                </StudentRoute>
+              }
+            />
             <Route
               path="/recruiter"
               element={
