@@ -11,3 +11,10 @@ export const userListQuerySchema = z.object({
   isVerified: queryBoolean.optional(),
   isDeactivated: queryBoolean.optional(),
 });
+
+export const companyListQuerySchema = z.object({
+  page: z.coerce.number().int().positive().optional(),
+  limit: z.coerce.number().int().positive().optional(),
+  search: z.string().trim().max(100).optional(),
+  approvalStatus: z.enum(["pending", "approved", "rejected"]).optional(),
+});
