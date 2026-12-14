@@ -27,4 +27,9 @@ router.get("/companies/:id", companyDetails);
 router.patch("/companies/:id/approve", approveCompany);
 router.patch("/companies/:id/reject", rejectCompany);
 
+//* JOB MANAGEMENT
+router.get("/jobs", listJobs);
+router.get("/jobs/:id", jobDetails);
+router.delete("/jobs/:id", deleteJob);
+
 export default router;
