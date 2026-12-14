@@ -68,8 +68,6 @@ export const updateCompany = async (req: Request, res: Response) => {
         location: location ?? company.location,
         website: website ?? company.website,
         description: description ?? company.description,
-        approvalStatus: "pending",
-        reviewedAt: null,
       },
     });
   } catch (error) {

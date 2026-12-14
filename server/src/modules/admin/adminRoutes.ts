@@ -15,6 +15,9 @@ const router = express.Router();
 
 router.use(isAuthenticated, isAdmin);
 
+//* ADMIN DASHBOARD
+router.get("/dashboard", getDashboard);
+
 //* USER MANAGEMENT
 router.get("/users", listUsers);
 router.get("/users/:userId", getUserDetails);
