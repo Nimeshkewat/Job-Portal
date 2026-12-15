@@ -95,6 +95,7 @@ function MyJobsPanel() {
                   <Button
                     className="rounded-xl"
                     disabled={deleteJob.isPending}
+                    nativeButton={false}
                     render={<Link to={`/recruiter/jobs/${job.id}/applicants`} />}
                     variant="outline"
                   >
@@ -104,6 +105,7 @@ function MyJobsPanel() {
                   <Button
                     className="rounded-xl"
                     disabled={deleteJob.isPending}
+                    nativeButton={false}
                     render={<Link to={`/recruiter/jobs/${job.id}/edit`} />}
                     variant="outline"
                   >

@@ -9,6 +9,7 @@ import {
   PublicRoute,
   RecruiterRoute,
   StudentRoute,
+  AdminRoute,
 } from "./components/AuthGuard/AuthGuard";
 
 const Home = lazy(() => import("./features/home/pages/Home"));
@@ -46,6 +47,15 @@ const RecruiterJobApplicantsPage = lazy(
 );
 const CompanySettings = lazy(
   () => import("./features/recruiter/pages/CompanySettings"),
+);
+const AdminDashboard = lazy(
+  () => import("./features/admin/pages/AdminDashboard"),
+);
+const AdminLayout = lazy(
+  () => import("./features/admin/components/AdminLayout"),
+);
+const AdminUsersPage = lazy(
+  () => import("./features/admin/pages/AdminUsersPage"),
 );
 
 function PageLoader() {
@@ -102,6 +112,18 @@ function App() {
               />
               <Route path="company" element={<CompanySettings />} />
               <Route path="*" element={<Navigate to="/recruiter" replace />} />
+            </Route>
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminLayout />
+                </AdminRoute>
+              }
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsersPage />} />
+              <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
             <Route
               path="/profile"

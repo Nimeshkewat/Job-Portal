@@ -124,6 +124,17 @@ function SiteHeader() {
                   Recruiter workspace
                 </NavLink>
               )}
+              {user?.role === "admin" && (
+                <NavLink
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-3 text-sm transition hover:bg-muted hover:text-primary ${isActive ? "bg-muted text-primary" : "text-muted-foreground"}`
+                  }
+                  onClick={closeMenu}
+                  to="/admin"
+                >
+                  Admin dashboard
+                </NavLink>
+              )}
             </nav>
             <div className="mt-auto grid gap-3 p-4">
               <div className="flex items-center justify-between rounded-xl border border-border bg-card px-3 py-2">
@@ -219,6 +230,17 @@ function SiteHeader() {
               to="/register"
             >
               For employers
+            </NavLink>
+          )}
+          {user?.role === "admin" && (
+            <NavLink
+              className={({ isActive }) =>
+                `rounded-lg px-2 py-2 text-sm transition hover:text-primary ${isActive ? "text-primary" : "text-muted-foreground"}`
+              }
+              onClick={closeMenu}
+              to="/admin"
+            >
+              Admin dashboard
             </NavLink>
           )}
           <div className="flex items-center gap-2 md:ml-2">

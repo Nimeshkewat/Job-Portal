@@ -61,6 +61,7 @@ export function JobCard({ job }: JobCardProps) {
         <Button
           aria-label={`View ${job.title}`}
           className="size-9 rounded-xl border-border bg-card p-0 text-primary transition hover:bg-primary-soft"
+          nativeButton={false}
           render={<Link to={`/jobs/${job.id}`} />}
           size="icon"
           variant="outline"

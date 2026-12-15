@@ -15,6 +15,7 @@ function RecruiterJobsPage() {
         </div>
         <Button
           className="min-h-10 rounded-xl"
+          nativeButton={false}
           render={<Link to="/recruiter/jobs/new" />}
         >
           <Plus aria-hidden="true" size={17} />

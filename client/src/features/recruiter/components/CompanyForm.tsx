@@ -74,12 +74,6 @@ function CompanyForm({
             : "Add your organization before posting a job. New company profiles are reviewed before job listings can go live."}
         </p>
       </div>
-      {company && (
-        <p className="mb-5 rounded-xl border border-primary/30 bg-primary-soft p-4 text-sm leading-6 text-primary">
-          Editing your company profile won't restart review or change its
-          current approval status.
-        </p>
-      )}
       <form
         className="grid gap-4 sm:grid-cols-2"
         onSubmit={form.handleSubmit((values) => onSubmit(values, logo))}
@@ -93,9 +87,7 @@ function CompanyForm({
             {...form.register("name")}
           />
           {errors.name && (
-            <span className="text-xs text-danger">
-              {errors.name.message}
-            </span>
+            <span className="text-xs text-danger">{errors.name.message}</span>
           )}
         </label>
         <label className="grid gap-2 text-sm font-medium sm:col-span-2">
@@ -192,9 +184,7 @@ function CompanyForm({
               {company ? "Saving changes…" : "Creating company…"}
             </>
           ) : (
-            <>
-              {company ? "Save company profile" : "Create company"}
-            </>
+            <>{company ? "Save company profile" : "Create company"}</>
           )}
         </Button>
       </form>
