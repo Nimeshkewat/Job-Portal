@@ -1,13 +1,5 @@
 import type { Role } from "@/types/user";
-
-export interface AdminPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}
+import type { Pagination } from "@/types/pagination";
 
 export interface AdminUser {
   id: string;
@@ -33,7 +25,7 @@ export interface AdminUsersFilters {
 export interface AdminUsersResponse {
   success: boolean;
   users: AdminUser[];
-  pagination: AdminPagination;
+  pagination: Pagination;
 }
 
 export interface AdminUserDetails extends AdminUser {
@@ -60,35 +52,3 @@ export interface AdminUserActionResponse {
   message: string;
   user: Pick<AdminUser, "id" | "fullname" | "isBlocked">;
 }
-
-export type AdminDashboardResponse = {
-  success: boolean;
-  dashboard: {
-    users: {
-      total: number;
-      students: number;
-      recruiters: number;
-      blocked: number;
-    };
-    companies: {
-      total: number;
-      pending: number;
-      approved: number;
-      rejected: number;
-    };
-    jobs: { total: number };
-    applications: { total: number };
-    recentCompanies: {
-      id: string;
-      name: string;
-      approvalStatus: "pending" | "approved" | "rejected";
-      createdAt: string;
-    }[];
-    recentJobs: {
-      id: string;
-      title: string;
-      createdAt: string;
-      company: { id: string; name: string };
-    }[];
-  };
-};

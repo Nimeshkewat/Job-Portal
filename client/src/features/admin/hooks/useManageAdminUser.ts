@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { blockUser, unblockUser } from "../api";
+import { queryKeys } from "@/utils/queryKeys";
+import { blockUser, unblockUser } from "../api/users";
 
 export const useManageAdminUser = () => {
   const queryClient = useQueryClient();
@@ -14,11 +15,11 @@ export const useManageAdminUser = () => {
     }) => (action === "block" ? blockUser(id) : unblockUser(id)),
     onSuccess: async (_response, variables) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers() }),
         queryClient.invalidateQueries({
-          queryKey: ["admin", "user", variables.id],
+          queryKey: queryKeys.adminUser(variables.id),
         }),
-        queryClient.invalidateQueries({ queryKey: ["admin", "dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.adminDashboard }),
       ]);
     },
   });

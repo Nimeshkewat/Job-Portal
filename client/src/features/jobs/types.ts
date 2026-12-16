@@ -1,3 +1,5 @@
+import type { Pagination } from "@/types/pagination";
+
 export interface Job {
   id: string;
   title: string;
@@ -22,14 +24,7 @@ export interface Job {
 export interface JobsResponse {
   success: boolean;
   jobs: Job[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-  };
+  pagination: Pagination;
 }
 
 export interface JobDetailsResponse {

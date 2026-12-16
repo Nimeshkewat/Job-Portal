@@ -1,17 +1,10 @@
 import { api } from "@/lib/axios";
 import type {
-  AdminDashboardResponse,
   AdminUserActionResponse,
   AdminUserDetailsResponse,
   AdminUsersFilters,
   AdminUsersResponse,
-} from "./types";
-
-//* DASHBOARD
-export const fetchAdminDashboard = async () => {
-  const { data } = await api.get<AdminDashboardResponse>("/admin/dashboard");
-  return data.dashboard;
-};
+} from "../types/users";
 
 //* USER MANAGEMENT
 const USER_BASE = "/admin/users";

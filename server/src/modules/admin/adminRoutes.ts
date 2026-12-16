@@ -25,10 +25,10 @@ router.patch("/users/block/:userId", blockUser);
 router.patch("/users/unblock/:userId", unblockUser);
 
 //* COMPANY MANAGEMENT
-router.get("/companies", listCompanies);
-router.get("/companies/:id", companyDetails);
-router.patch("/companies/:id/approve", approveCompany);
-router.patch("/companies/:id/reject", rejectCompany);
+router.get("/company", listCompanies);
+router.get("/company/:id", companyDetails);
+router.patch("/company/:id/approve", approveCompany);
+router.patch("/company/:id/reject", rejectCompany);
 
 //* JOB MANAGEMENT
 router.get("/jobs", listJobs);

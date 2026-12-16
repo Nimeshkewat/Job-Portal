@@ -40,7 +40,7 @@ function AdminUsersPage() {
     statusParam === "blocked" || statusParam === "deactivated"
       ? statusParam
       : "all";
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState("");
 
   const filters = {
     page,
@@ -196,7 +196,7 @@ function AdminUsersPage() {
         isError={userDetailsQuery.isError}
         isPending={userDetailsQuery.isPending}
         onOpenChange={(open) => {
-          if (!open) setSelectedUserId(null);
+          if (!open) setSelectedUserId("");
         }}
         onRetry={() => void userDetailsQuery.refetch()}
         open={Boolean(selectedUserId)}

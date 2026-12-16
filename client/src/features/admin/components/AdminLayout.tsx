@@ -19,7 +19,7 @@ function AdminLayout() {
             Platform management
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Review platform activity and manage registered users.
+            Review platform activity and manage registered users and companies.
           </p>
         </header>
 
@@ -32,6 +32,9 @@ function AdminLayout() {
           </NavLink>
           <NavLink className={navClass} to="/admin/users">
             Users
+          </NavLink>
+          <NavLink className={navClass} to="/admin/companies">
+            Companies
           </NavLink>
         </nav>
 

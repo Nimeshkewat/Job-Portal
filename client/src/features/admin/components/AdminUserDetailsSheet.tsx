@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { getErrorMessage } from "@/features/auth/utils/getErrorMessage";
-import type { AdminUserDetails } from "../types";
+import type { AdminUserDetails } from "../types/users";
 import { getAdminUserStatus } from "../utils";
 
 function AdminUserDetailsSheet({
@@ -52,10 +52,7 @@ function AdminUserDetailsSheet({
         {isError && (
           <div className="mx-4 rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
             <p role="alert">
-              {getErrorMessage(
-                error,
-                "We couldn't load this user's details.",
-              )}
+              {getErrorMessage(error, "We couldn't load this user's details.")}
             </p>
             <Button
               className="mt-3 rounded-xl"
@@ -92,7 +89,9 @@ function AdminUserDetailsSheet({
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Account status</dt>
-                <dd className="font-medium">{getAdminUserStatus(user).label}</dd>
+                <dd className="font-medium">
+                  {getAdminUserStatus(user).label}
+                </dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Email</dt>

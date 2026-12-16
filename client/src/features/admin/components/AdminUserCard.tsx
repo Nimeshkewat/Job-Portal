@@ -1,6 +1,6 @@
 import { ShieldCheck, ShieldX } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { AdminUser } from "../types";
+import type { AdminUser } from "../types/users";
 import { getAdminUserStatus } from "../utils";
 import AdminUserActions from "./AdminUserActions";
 

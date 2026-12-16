@@ -1,3 +1,5 @@
+import type { AdminCompanyApprovalStatus } from "./types/companies";
+
 export function getAdminUserStatus(user: {
   isBlocked: boolean;
   isDeactivated: boolean;
@@ -12,4 +14,14 @@ export function getAdminUserStatus(user: {
     };
   }
   return { label: "Active", className: "bg-success-soft text-success" };
+}
+
+export function getAdminCompanyStatus(status: AdminCompanyApprovalStatus) {
+  if (status === "approved") {
+    return { label: "Approved", className: "bg-success-soft text-success" };
+  }
+  if (status === "rejected") {
+    return { label: "Rejected", className: "bg-danger-soft text-danger" };
+  }
+  return { label: "Pending", className: "bg-primary-soft text-primary" };
 }

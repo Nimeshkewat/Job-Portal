@@ -1,6 +1,6 @@
 import { Ban, CheckCircle2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { AdminUser } from "../types";
+import type { AdminUser } from "../types/users";
 
 function AdminUserActions({
   user,

@@ -1,13 +1,13 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { AdminPagination } from "../types";
+import type { Pagination } from "@/types/pagination";
 
 function AdminUsersPagination({
   pagination,
   page,
   onPageChange,
 }: {
-  pagination: AdminPagination;
+  pagination: Pagination;
   page: number;
   onPageChange: (page: number) => void;
 }) {

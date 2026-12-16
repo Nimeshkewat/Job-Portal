@@ -1,13 +1,6 @@
-export type ApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED";
+import type { Pagination } from "@/types/pagination";
 
-export interface ApplicationPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}
+export type ApplicationStatus = "PENDING" | "ACCEPTED" | "REJECTED";
 
 export interface AppliedApplication {
   id: string;
@@ -32,7 +25,7 @@ export interface AppliedApplication {
 export interface AppliedApplicationsResponse {
   success: boolean;
   applications: AppliedApplication[];
-  pagination: ApplicationPagination;
+  pagination: Pagination;
 }
 
 export interface CompanyApplication {
@@ -62,7 +55,7 @@ export interface CompanyApplication {
 export interface CompanyApplicationsResponse {
   success: boolean;
   applications: CompanyApplication[];
-  pagination: ApplicationPagination;
+  pagination: Pagination;
 }
 
 export interface UpdateApplicationStatusResponse {
