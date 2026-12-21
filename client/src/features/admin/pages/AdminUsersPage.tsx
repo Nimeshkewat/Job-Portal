@@ -139,7 +139,7 @@ function AdminUsersPage() {
             </p>
             <Button
               className="mt-3 rounded-xl"
-              onClick={() => void usersQuery.refetch()}
+              onClick={() => usersQuery.refetch()}
               type="button"
               variant="outline"
             >

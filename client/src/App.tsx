@@ -60,6 +60,9 @@ const AdminUsersPage = lazy(
 const AdminCompaniesPage = lazy(
   () => import("./features/admin/pages/AdminCompaniesPage"),
 );
+const AdminJobsPage = lazy(
+  () => import("./features/admin/pages/AdminJobsPage"),
+);
 
 function PageLoader() {
   return (
@@ -127,6 +130,7 @@ function App() {
               <Route index element={<AdminDashboard />} />
               <Route path="users" element={<AdminUsersPage />} />
               <Route path="companies" element={<AdminCompaniesPage />} />
+              <Route path="jobs" element={<AdminJobsPage />} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
             <Route

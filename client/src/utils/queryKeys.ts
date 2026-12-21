@@ -24,4 +24,9 @@ export const queryKeys = {
       ? (["admin", "companies", filters] as const)
       : (["admin", "companies"] as const),
   adminCompany: (id: string | null) => ["admin", "company", id] as const,
+  adminJobs: (filters?: object) =>
+    filters
+      ? (["admin", "jobs", filters] as const)
+      : (["admin", "jobs"] as const),
+  adminJob: (id: string | null) => ["admin", "job", id] as const,
 };

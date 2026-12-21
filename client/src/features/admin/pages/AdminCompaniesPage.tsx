@@ -12,7 +12,10 @@ import AdminCompaniesPagination from "../components/AdminCompaniesPagination";
 import AdminCompanyCard from "../components/AdminCompanyCard";
 import AdminCompanyDetailsSheet from "../components/AdminCompanyDetailsSheet";
 import AdminCompaniesTable from "../components/AdminCompaniesTable";
-import { useAdminCompanies, useAdminCompanyDetails } from "../hooks/useAdminCompanies";
+import {
+  useAdminCompanies,
+  useAdminCompanyDetails,
+} from "../hooks/useAdminCompanies";
 import { useManageAdminCompany } from "../hooks/useManageAdminCompany";
 import type { AdminCompaniesFilters as AdminCompaniesFilterParams } from "../types/companies";
 
@@ -140,7 +143,7 @@ function AdminCompaniesPage() {
             </p>
             <Button
               className="mt-3 rounded-xl"
-              onClick={() => void companiesQuery.refetch()}
+              onClick={() => companiesQuery.refetch()}
               type="button"
               variant="outline"
             >
@@ -181,9 +184,7 @@ function AdminCompaniesPage() {
             <AdminCompaniesTable
               actionsPending={manageCompany.isPending}
               companies={companies}
-              onApprove={(companyId) =>
-                manageApproval(companyId, "approve")
-              }
+              onApprove={(companyId) => manageApproval(companyId, "approve")}
               onReject={(companyId) => manageApproval(companyId, "reject")}
               onView={setSelectedCompanyId}
               pendingAction={pendingAction ?? undefined}
