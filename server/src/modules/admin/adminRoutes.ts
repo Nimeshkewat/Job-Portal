@@ -10,6 +10,7 @@ import {
 } from "./companyController.js";
 import { getDashboard } from "./dashboardController.js";
 import { deleteJob, jobDetails, listJobs } from "./jobController.js";
+import { mutationLimiter } from "../../middleware/rateLimiters.js";
 
 const router = express.Router();
 
@@ -21,18 +22,18 @@ router.get("/dashboard", getDashboard);
 //* USER MANAGEMENT
 router.get("/users", listUsers);
 router.get("/users/:userId", getUserDetails);
-router.patch("/users/block/:userId", blockUser);
-router.patch("/users/unblock/:userId", unblockUser);
+router.patch("/users/block/:userId", mutationLimiter, blockUser);
+router.patch("/users/unblock/:userId", mutationLimiter, unblockUser);
 
 //* COMPANY MANAGEMENT
 router.get("/company", listCompanies);
 router.get("/company/:id", companyDetails);
-router.patch("/company/:id/approve", approveCompany);
-router.patch("/company/:id/reject", rejectCompany);
+router.patch("/company/:id/approve", mutationLimiter, approveCompany);
+router.patch("/company/:id/reject", mutationLimiter, rejectCompany);
 
 //* JOB MANAGEMENT
 router.get("/jobs", listJobs);
 router.get("/jobs/:id", jobDetails);
-router.delete("/jobs/:id", deleteJob);
+router.delete("/jobs/:id", mutationLimiter, deleteJob);
 
 export default router;

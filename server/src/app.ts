@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middleware/error-handler.js";
 import { ApiError } from "./utils/api-error.js";
+import { globalLimiter } from "./middleware/rateLimiters.js";
 import authRouter from "./modules/auth/authRoutes.js";
 import userRouter from "./modules/user/userRoutes.js";
 import companyRouter from "./modules/company/companyRoutes.js";
@@ -24,6 +25,7 @@ app.get("/api/health", (_req, res) => {
 });
 
 //* Routes
+app.use("/api/v1", globalLimiter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/company", companyRouter);

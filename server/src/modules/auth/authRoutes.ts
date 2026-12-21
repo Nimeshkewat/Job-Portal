@@ -18,16 +18,27 @@ import {
   resetPasswordSchema,
   verifyEmailSchema,
 } from "./authSchema.js";
+import {
+  loginLimiter,
+  otpLimiter,
+  passwordResetLimiter,
+  registerLimiter,
+} from "../../middleware/rateLimiters.js";
 
 const router = express.Router();
 
-router.post("/register", validate(registerSchema), register);
-router.post("/verify-email", validate(verifyEmailSchema), verifyEmail);
-router.post("/resend-otp", validate(resendOtpSchema), resendOtp);
-router.post("/login", validate(loginSchema), login);
+router.post("/register", registerLimiter, validate(registerSchema), register);
+router.post("/verify-email", otpLimiter, validate(verifyEmailSchema), verifyEmail);
+router.post("/resend-otp", otpLimiter, validate(resendOtpSchema), resendOtp);
+router.post("/login", loginLimiter, validate(loginSchema), login);
 router.post("/logout", logout);
 router.post("/refresh", refresh);
-router.post("/forgot-password", validate(forgotPasswordSchema), forgotPassword);
-router.post("/reset-password", validate(resetPasswordSchema), resetPassword);
+router.post(
+  "/forgot-password",
+  passwordResetLimiter,
+  validate(forgotPasswordSchema),
+  forgotPassword,
+);
+router.post("/reset-password", passwordResetLimiter, validate(resetPasswordSchema), resetPassword);
 
 export default router;

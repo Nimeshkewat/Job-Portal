@@ -10,19 +10,29 @@ import {
 } from "./companyController.js";
 import isRecruiter from "../../middleware/isRecruiter.js";
 import upload from "../../middleware/multer.js";
+import { mutationLimiter, uploadLimiter } from "../../middleware/rateLimiters.js";
 
 const router = express.Router();
 
-router.post("/", isAuthenticated, isRecruiter, validate(registerCompanySchema), registerCompany);
+router.post(
+  "/",
+  isAuthenticated,
+  mutationLimiter,
+  isRecruiter,
+  validate(registerCompanySchema),
+  registerCompany,
+);
 router.get("/", isAuthenticated, isRecruiter, fetchCompany);
 router.patch(
   "/",
   isAuthenticated,
+  mutationLimiter,
   isRecruiter,
+  uploadLimiter,
   upload.single("logo"),
   validate(updateCompanySchema),
   updateCompany,
 );
-router.delete("/", isAuthenticated, isRecruiter, deleteCompany);
+router.delete("/", isAuthenticated, mutationLimiter, isRecruiter, deleteCompany);
 
 export default router;
