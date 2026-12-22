@@ -48,7 +48,7 @@ export const passwordResetLimiter = createLimiter({
 
 export const mutationLimiter = createLimiter({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: 60,
   error: "Too many actions performed. Please try again in 15 minutes.",
 });
 
