@@ -6,6 +6,32 @@ A full-stack job portal connecting candidates and recruiters, with an admin work
 
 **Live application:** https://job-portal-ebon-tau.vercel.app
 
+## Screenshots
+
+### Home page
+
+![Home page](docs/screenshots/homepage.png)
+
+### Registration page
+
+![Registration page](docs/screenshots/registrationpage.png)
+
+### Job page
+
+![Job page](docs/screenshots/jobpage.png)
+
+### Profile page
+
+![Profile page](docs/screenshots/profilepage.png)
+
+### Recruiter workspace
+
+![Recruiter workspace](docs/screenshots/recruiterworkspacepage.png)
+
+### Admin workspace
+
+![Admin workspace](docs/screenshots/adminworkspacepage.png)
+
 ## Features
 
 ### Candidates
