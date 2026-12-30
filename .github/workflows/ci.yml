@@ -39,6 +39,9 @@ jobs:
       - name: Run Server Linter
         run: npm run lint
 
+      - name: Run Server Tests
+        run: npm test
+
       - name: Check Formatting
         run: npm run format
 
