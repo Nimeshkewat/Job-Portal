@@ -147,6 +147,17 @@ npm run lint
 
 The server also provides `npm run typecheck`, `npm run format`, and `npm run db:studio`.
 
+## Tests
+
+The server uses Vitest and Supertest for API tests. The current suite covers authentication, job browsing and posting, and job application submission. Database, Redis, and email dependencies are mocked, so these tests do not require running external services.
+
+Run the server test suite from the `server` directory:
+
+```bash
+cd server
+npm test
+```
+
 ## Deployment notes
 
 - Set the frontend's `VITE_BACKEND_URL` to the deployed API base URL, including `/api/v1`.
