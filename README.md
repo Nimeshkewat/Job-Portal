@@ -74,7 +74,7 @@ server/   Express API, Prisma schema, and migrations
 
 ## Prerequisites
 
-- Node.js 20.19 or newer and npm
+- Node.js 22.x and npm
 - A PostgreSQL database and connection string (the server uses Prisma's Neon adapter)
 - A reachable Redis instance
 - Cloudinary credentials for image and resume uploads
@@ -138,14 +138,21 @@ npm run dev
 
 ## Build and quality checks
 
-Run these commands from each package directory:
+Run the available checks from each package directory:
 
 ```bash
-npm run build
 npm run lint
+npm run build
 ```
 
-The server also provides `npm run typecheck`, `npm run format`, and `npm run db:studio`.
+The server also provides `npm run typecheck`, `npm run format`, `npm test`, and `npm run db:studio`.
+
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests targeting `main` or `develop`. It uses Node.js 22.x and validates the server and client independently:
+
+- **Server:** install dependencies, generate the Prisma client, type-check TypeScript, lint, run tests, check formatting, and build
+- **Client:** install dependencies, lint, and build
 
 ## Tests
 
